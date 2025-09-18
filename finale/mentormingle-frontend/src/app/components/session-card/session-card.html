@@ -1,0 +1,105 @@
+<mat-card class="session-card">
+  <mat-card-content>
+    <!-- Title and Status -->
+    <div class="title-row">
+      <h3 class="session-title">{{ session.title }}</h3>
+      <span class="status-badge" [ngClass]="'status-' + session.status">{{ session.status }}</span>
+    </div>
+    
+    <!-- Description -->
+    <p class="session-description">{{ session.description }}</p>
+    
+    <!-- Session Info Row -->
+    <div class="session-info">
+      <span class="info-item">
+        <mat-icon>event</mat-icon>
+        {{ getFormattedDate() }}
+      </span>
+      <span class="info-item">
+        <mat-icon>access_time</mat-icon>
+        {{ getFormattedTime() }}
+      </span>
+      <span class="info-item">
+        <mat-icon>schedule</mat-icon>
+        {{ getDurationText() }}
+      </span>
+      @if (session.location) {
+        <span class="info-item">
+          <mat-icon>place</mat-icon>
+          {{ session.location }}
+        </span>
+      }
+    </div>
+    
+    <!-- Coach Info -->
+    <div class="coach-info">
+      <img class="coach-avatar" 
+           [src]="getFullImageUrl(session.coach.profile_image_url)" 
+           [alt]="session.coach.first_name + ' ' + session.coach.last_name">
+      <span class="coach-name">{{ session.coach.first_name }} {{ session.coach.last_name }}</span>
+    </div>
+
+    <!-- Participants -->
+    <div class="participants">
+      {{ session.current_participants }}/{{ session.max_participants }} participants
+    </div>
+  </mat-card-content>
+
+  <!-- Request Status for Coachees -->
+  @if (userRole === 'coachee' && sessionRequestStatus) {
+    <div class="request-status-banner" [ngClass]="'status-' + sessionRequestStatus">
+      @switch (sessionRequestStatus) {
+        @case ('pending') {
+          <mat-icon>hourglass_empty</mat-icon>
+          <span>Request Pending</span>
+        }
+        @case ('approved') {
+          <mat-icon>check_circle</mat-icon>
+          <span>Request Approved</span>
+        }
+        @case ('rejected') {
+          <mat-icon>cancel</mat-icon>
+          <span>Request Rejected</span>
+        }
+      }
+    </div>
+  }
+
+  <!-- Actions -->
+  <mat-card-actions *ngIf="showActions">
+    <button mat-button 
+            color="primary" 
+            *ngIf="userRole === 'coach'"
+            (click)="onEditSession()">
+      Edit
+    </button>
+    @if (userRole === 'coachee') {
+      @if (sessionRequestStatus === 'approved') {
+        <button mat-flat-button color="accent" disabled>
+          <mat-icon>check_circle</mat-icon>
+          Joined
+        </button>
+      } @else if (sessionRequestStatus === 'pending') {
+        <button mat-stroked-button color="warn" disabled>
+          <mat-icon>hourglass_empty</mat-icon>
+          Pending
+        </button>
+      } @else if (sessionRequestStatus === 'rejected') {
+        <button mat-stroked-button color="warn" disabled>
+          <mat-icon>cancel</mat-icon>
+          Rejected
+        </button>
+      } @else if (getAvailableSpots() > 0 && session.status === 'published') {
+        <button mat-flat-button 
+                color="primary" 
+                (click)="onJoinSession()">
+          Request to Join
+        </button>
+      } @else {
+        <button mat-stroked-button disabled>
+          Session Full
+        </button>
+      }
+    }
+  </mat-card-actions>
+</mat-card>

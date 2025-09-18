@@ -1,0 +1,181 @@
+<div class="register-container">
+  <div class="register-card">
+    <!-- Logo -->
+    <div class="logo">
+      <div class="logo-icon">MM</div>
+    </div>
+
+    <!-- Title -->
+    <h1 class="title">Create your account</h1>
+    
+
+    <!-- Register Form -->
+    <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="register-form">
+      <!-- Name Fields Row -->
+      <div class="name-row">
+        <mat-form-field appearance="outline" class="form-field half-width">
+          <mat-label>First Name</mat-label>
+          <input 
+            matInput 
+            type="text" 
+            formControlName="first_name"
+            placeholder="Enter your first name"
+            autocomplete="given-name"
+          >
+          <mat-error *ngIf="registerForm.get('first_name')?.invalid && registerForm.get('first_name')?.touched">
+            {{getErrorMessage('first_name')}}
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="form-field half-width">
+          <mat-label>Last Name</mat-label>
+          <input 
+            matInput 
+            type="text" 
+            formControlName="last_name"
+            placeholder="Enter your last name"
+            autocomplete="family-name"
+          >
+          <mat-error *ngIf="registerForm.get('last_name')?.invalid && registerForm.get('last_name')?.touched">
+            {{getErrorMessage('last_name')}}
+          </mat-error>
+        </mat-form-field>
+      </div>
+
+      <!-- Email Field -->
+      <mat-form-field appearance="outline" class="form-field">
+        <mat-label>Email address</mat-label>
+        <input 
+          matInput 
+          type="email" 
+          formControlName="email"
+          placeholder="Enter your email"
+          autocomplete="email"
+        >
+        <mat-error *ngIf="registerForm.get('email')?.invalid && registerForm.get('email')?.touched">
+          {{getErrorMessage('email')}}
+        </mat-error>
+      </mat-form-field>
+
+      <!-- Password Fields Row -->
+      <div class="password-row">
+        <mat-form-field appearance="outline" class="form-field half-width">
+          <mat-label>Password</mat-label>
+          <input 
+            matInput 
+            [type]="hidePassword() ? 'password' : 'text'"
+            formControlName="password"
+            placeholder="Create a password"
+            autocomplete="new-password"
+          >
+          <button 
+            mat-icon-button 
+            matSuffix 
+            type="button"
+            (click)="togglePasswordVisibility()"
+            [attr.aria-label]="'Hide password'"
+            [attr.aria-pressed]="hidePassword()"
+          >
+            <mat-icon>{{hidePassword() ? 'visibility_off' : 'visibility'}}</mat-icon>
+          </button>
+          <mat-error *ngIf="registerForm.get('password')?.invalid && registerForm.get('password')?.touched">
+            {{getErrorMessage('password')}}
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="form-field half-width">
+          <mat-label>Confirm Password</mat-label>
+          <input 
+            matInput 
+            [type]="hideConfirmPassword() ? 'password' : 'text'"
+            formControlName="confirm_password"
+            placeholder="Confirm your password"
+            autocomplete="new-password"
+          >
+          <button 
+            mat-icon-button 
+            matSuffix 
+            type="button"
+            (click)="toggleConfirmPasswordVisibility()"
+            [attr.aria-label]="'Hide confirm password'"
+            [attr.aria-pressed]="hideConfirmPassword()"
+          >
+            <mat-icon>{{hideConfirmPassword() ? 'visibility_off' : 'visibility'}}</mat-icon>
+          </button>
+          <mat-error *ngIf="(registerForm.get('confirm_password')?.invalid && registerForm.get('confirm_password')?.touched) || registerForm.hasError('passwordMismatch')">
+            {{getErrorMessage('confirm_password')}}
+          </mat-error>
+        </mat-form-field>
+      </div>
+
+      <!-- Role Selection -->
+      <mat-form-field appearance="outline" class="form-field">
+        <mat-label>I want to be a</mat-label>
+        <mat-select formControlName="role" placeholder="Select your role">
+          <mat-option *ngFor="let role of roles" [value]="role.value">
+            {{role.label}}
+          </mat-option>
+        </mat-select>
+        <mat-error *ngIf="registerForm.get('role')?.invalid && registerForm.get('role')?.touched">
+          {{getErrorMessage('role')}}
+        </mat-error>
+      </mat-form-field>
+
+      <!-- Optional Fields -->
+      <div class="optional-section">
+        <h3 class="optional-title">Optional Information</h3>
+        
+        <!-- Bio Field -->
+        <mat-form-field appearance="outline" class="form-field">
+          <mat-label>Bio</mat-label>
+          <textarea 
+            matInput 
+            formControlName="bio"
+            placeholder="Tell us a bit about yourself..."
+            rows="3"
+            maxlength="500"
+          ></textarea>
+          <mat-hint align="end">{{registerForm.get('bio')?.value?.length || 0}}/500</mat-hint>
+        </mat-form-field>
+
+        <!-- Location Field -->
+        <mat-form-field appearance="outline" class="form-field">
+          <mat-label>Location</mat-label>
+          <input 
+            matInput 
+            type="text" 
+            formControlName="location"
+            placeholder="Enter your location (optional)"
+          >
+          <mat-icon matSuffix>location_on</mat-icon>
+        </mat-form-field>
+      </div>
+
+      <!-- Create Account Button -->
+      <button 
+        mat-raised-button 
+        color="primary" 
+        type="submit"
+        class="create-button"
+        [disabled]="!registerForm.valid || isLoading()"
+      >
+        <mat-spinner *ngIf="isLoading()" diameter="20" class="spinner"></mat-spinner>
+        <span *ngIf="!isLoading()">Create Account</span>
+      </button>
+
+      <!-- Sign In Link -->
+      <div class="sign-in-section">
+        <p class="existing-user">Already have an account?</p>
+        <a routerLink="/login" class="sign-in-link">Sign in here</a>
+      </div>
+    </form>
+
+    <!-- Back to Home -->
+    <div class="back-home">
+      <a routerLink="/" class="back-link">
+        <mat-icon>arrow_back</mat-icon>
+        Back to home
+      </a>
+    </div>
+  </div>
+</div>

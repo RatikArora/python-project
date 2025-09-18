@@ -1,0 +1,204 @@
+.create-session-modal {
+  width: 600px;
+  max-width: 90vw;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 24px 24px 16px 24px;
+    border-bottom: 1px solid #e0e0e0;
+
+    h2 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 500;
+      color: #202124;
+    }
+
+    .close-button {
+      color: #5f6368;
+      
+      &:hover {
+        background: rgba(95, 99, 104, 0.08);
+      }
+    }
+  }
+
+  .modal-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px !important;
+
+    .session-form {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+
+      .full-width {
+        width: 100%;
+      }
+
+      .form-row {
+        display: flex;
+        gap: 16px;
+        align-items: flex-start;
+
+        .half-width {
+          flex: 1;
+        }
+
+        @media (max-width: 600px) {
+          flex-direction: column;
+          gap: 16px;
+
+          .half-width {
+            width: 100%;
+          }
+        }
+      }
+
+      // Form field styling
+      mat-form-field {
+        &.mat-mdc-form-field {
+          --mdc-outlined-text-field-outline-color: #dadce0;
+          --mdc-outlined-text-field-hover-outline-color: #5f6368;
+          --mdc-outlined-text-field-focus-outline-color: #4285f4;
+          --mdc-outlined-text-field-input-text-color: #202124;
+          --mdc-outlined-text-field-label-text-color: #5f6368;
+        }
+
+        mat-label {
+          color: #5f6368;
+          font-weight: 500;
+        }
+
+        input, textarea, mat-select {
+          font-size: 14px;
+        }
+
+        textarea {
+          min-height: 80px;
+          resize: vertical;
+        }
+
+        mat-error {
+          font-size: 12px;
+          color: #ea4335;
+        }
+
+        // Icon styling
+        mat-icon {
+          color: #5f6368;
+        }
+      }
+    }
+  }
+
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 16px 24px 24px 24px !important;
+    border-top: 1px solid #e0e0e0;
+
+    button {
+      min-width: 100px;
+      height: 40px;
+      font-weight: 500;
+      text-transform: none;
+      border-radius: 8px;
+
+      &[mat-stroked-button] {
+        border-color: #dadce0;
+        color: #5f6368;
+
+        &:hover {
+          background: rgba(95, 99, 104, 0.04);
+        }
+      }
+
+      &[mat-flat-button] {
+        background: #4285f4;
+        color: white;
+
+        &:hover {
+          background: #3367d6;
+        }
+
+        &:disabled {
+          background: #dadce0;
+          color: #9aa0a6;
+        }
+      }
+
+      .spinner {
+        margin-right: 8px;
+      }
+    }
+  }
+}
+
+// Override dialog styles globally
+.mat-mdc-dialog-container .mdc-dialog__surface {
+  border-radius: 12px !important;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12) !important;
+}
+
+// Date picker styling
+.mat-datepicker-panel {
+  border-radius: 8px !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12) !important;
+}
+
+// Select dropdown styling
+.mat-mdc-select-panel {
+  border-radius: 8px !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12) !important;
+  max-height: 256px;
+
+  .mat-mdc-option {
+    font-size: 14px;
+    min-height: 40px;
+    
+    &:hover {
+      background: rgba(66, 133, 244, 0.04);
+    }
+
+    &.mdc-list-item--selected {
+      background: rgba(66, 133, 244, 0.08);
+      color: #1967d2;
+    }
+  }
+}
+
+// Responsive adjustments
+@media (max-width: 600px) {
+  .create-session-modal {
+    width: 100vw;
+    height: 100vh;
+    max-width: 100vw;
+    max-height: 100vh;
+    border-radius: 0 !important;
+
+    .modal-header {
+      padding: 16px;
+    }
+
+    .modal-content {
+      padding: 16px !important;
+    }
+
+    .modal-actions {
+      padding: 16px !important;
+      flex-direction: column-reverse;
+
+      button {
+        width: 100%;
+      }
+    }
+  }
+}

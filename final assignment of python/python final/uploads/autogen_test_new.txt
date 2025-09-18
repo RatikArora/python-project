@@ -1,0 +1,27 @@
+
+    # AutoGen System Test Document
+    
+    This document tests the AutoGen multi-agent workflow system.
+    
+    ## Key Features
+    - Multi-agent coordination
+    - Summarization capabilities  
+    - Entity extraction
+    - Cross-agent validation
+    - Rollback mechanisms
+    
+    ## Technical Stack
+    - Azure OpenAI for AI processing
+    - FastAPI for API endpoints
+    - SQLAlchemy for database
+    - Streamlit for user interface
+    
+    ## Test Entities
+    - Company: Deloitte
+    - Location: New York, NY  
+    - Technology: Python, Azure
+    - Date: 2024
+    
+    This content provides sufficient material for testing all AutoGen agents
+    including summarization, entity extraction, and validation workflows.
+    

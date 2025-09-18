@@ -1,0 +1,244 @@
+.coach-card {
+  border-radius: 12px !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08) !important;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  overflow: hidden;
+  position: relative;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12) !important;
+  }
+
+  .coach-image-container {
+    position: relative;
+    height: 180px;
+    overflow: hidden;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+
+    .coach-image {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .availability-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: #34a853;
+      color: white;
+      padding: 4px 8px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .verified-badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: #4285f4;
+      color: white;
+      border-radius: 50%;
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      mat-icon {
+        font-size: 16px;
+        width: 16px;
+        height: 16px;
+      }
+    }
+  }
+
+  .coach-content {
+    padding: 20px !important;
+  }
+
+  .coach-header {
+    margin-bottom: 12px;
+
+    .coach-name {
+      font-size: 20px;
+      font-weight: 600;
+      color: #202124;
+      margin: 0 0 4px 0;
+      line-height: 1.2;
+    }
+
+    .coach-title {
+      font-size: 14px;
+      color: #1967d2;
+      font-weight: 500;
+      margin: 0;
+    }
+  }
+
+  .coach-rating {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+
+    .stars {
+      display: flex;
+      gap: 2px;
+
+      .star {
+        font-size: 16px;
+        width: 16px;
+        height: 16px;
+        color: #e0e0e0;
+
+        &.filled {
+          color: #fbbc04;
+        }
+      }
+    }
+
+    .rating-text {
+      font-size: 14px;
+      color: #5f6368;
+      font-weight: 500;
+    }
+  }
+
+  .coach-location {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 12px;
+    color: #5f6368;
+    font-size: 14px;
+
+    mat-icon {
+      font-size: 16px;
+      width: 16px;
+      height: 16px;
+    }
+  }
+
+  .expertise-chips {
+    margin-bottom: 12px;
+
+    mat-chip-set {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+
+      .expertise-chip {
+        background: #e8f0fe !important;
+        color: #1967d2 !important;
+        font-size: 12px;
+        height: auto;
+        padding: 4px 8px;
+        border-radius: 16px;
+      }
+    }
+  }
+
+  .coach-bio {
+    font-size: 14px;
+    color: #5f6368;
+    line-height: 1.4;
+    margin-bottom: 16px;
+  }
+
+  .session-info, .availability-info {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 8px;
+
+    .info-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      color: #5f6368;
+      font-size: 14px;
+
+      mat-icon {
+        font-size: 16px;
+        width: 16px;
+        height: 16px;
+      }
+    }
+  }
+
+  .availability-info {
+    margin-bottom: 16px;
+    
+    mat-icon {
+      font-size: 16px;
+      width: 16px;
+      height: 16px;
+      color: #5f6368;
+    }
+
+    span {
+      font-size: 14px;
+      color: #5f6368;
+      margin-right: 16px;
+    }
+  }
+
+  .price-info {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+    margin-bottom: 16px;
+
+    .price {
+      font-size: 20px;
+      font-weight: 600;
+      color: #34a853;
+    }
+
+    .price-unit {
+      font-size: 14px;
+      color: #5f6368;
+    }
+  }
+
+  .coach-actions {
+    padding: 0 20px 16px 20px !important;
+    display: flex;
+    gap: 8px;
+    justify-content: space-between;
+
+    .view-profile-btn {
+      flex: 1;
+      border-color: #4285f4;
+      color: #4285f4;
+    }
+
+    .book-session-btn {
+      flex: 1;
+      background: #4285f4;
+      color: white;
+    }
+  }
+}
+
+// Responsive adjustments
+@media (max-width: 600px) {
+  .coach-card {
+    .coach-content {
+      padding: 16px !important;
+    }
+
+    .coach-actions {
+      padding: 0 16px 16px 16px !important;
+      flex-direction: column;
+      gap: 8px;
+
+      button {
+        width: 100%;
+      }
+    }
+  }
+}

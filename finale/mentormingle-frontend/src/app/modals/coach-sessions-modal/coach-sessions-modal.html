@@ -1,0 +1,100 @@
+<div class="coach-sessions-modal">
+  <div class="modal-header">
+    <div class="coach-info">
+      <img 
+        [src]="getFullImageUrl(coach.profile_image_url)" 
+        [alt]="coach.first_name + ' ' + coach.last_name"
+        class="coach-avatar"
+      >
+      <div class="coach-details">
+        <h2>{{ coach.first_name }} {{ coach.last_name }}</h2>
+        <p class="coach-expertise" *ngIf="coach.expertise_areas">{{ coach.expertise_areas }}</p>
+        <p class="coach-location" *ngIf="coach.location">
+          <mat-icon>location_on</mat-icon>{{ coach.location }}
+        </p>
+      </div>
+    </div>
+    <button mat-icon-button (click)="onClose()" class="close-button">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <div class="modal-content">
+    <h3>Available Sessions</h3>
+    
+    <div class="loading-container" *ngIf="isLoading()">
+      <mat-spinner diameter="40"></mat-spinner>
+      <p>Loading sessions...</p>
+    </div>
+
+    <div class="sessions-list" *ngIf="!isLoading()">
+      <div class="no-sessions" *ngIf="sessions().length === 0">
+        <mat-icon>event_busy</mat-icon>
+        <h4>No Available Sessions</h4>
+        <p>{{ coach.first_name }} doesn't have any available sessions at the moment.</p>
+        <p>Check back later or contact them directly.</p>
+      </div>
+
+      <mat-card *ngFor="let session of sessions()" class="session-card">
+        <mat-card-content>
+          <div class="session-header">
+            <h4>{{ session.title }}</h4>
+            <div class="session-price" *ngIf="session.price">
+              ${{ session.price }}
+            </div>
+          </div>
+
+          <p class="session-description" *ngIf="session.description">
+            {{ session.description }}
+          </p>
+
+          <div class="session-details">
+            <div class="detail-item">
+              <mat-icon>schedule</mat-icon>
+              <span>{{ getSessionDateTime(session) }}</span>
+            </div>
+
+            <div class="detail-item">
+              <mat-icon>access_time</mat-icon>
+              <span>{{ session.duration_minutes }} minutes</span>
+            </div>
+
+            <div class="detail-item">
+              <mat-icon>group</mat-icon>
+              <span>{{ getSpotsRemaining(session) }} spots remaining</span>
+            </div>
+
+            <div class="detail-item" *ngIf="session.location">
+              <mat-icon>place</mat-icon>
+              <span>{{ session.location }}</span>
+            </div>
+
+            <div class="detail-item" *ngIf="session.meeting_link">
+              <mat-icon>video_call</mat-icon>
+              <span>Online Session</span>
+            </div>
+          </div>
+
+          <div class="topic-tags" *ngIf="getTopicTags(session).length > 0">
+            <mat-chip-set>
+              <mat-chip *ngFor="let tag of getTopicTags(session)" class="topic-chip">
+                {{ tag }}
+              </mat-chip>
+            </mat-chip-set>
+          </div>
+        </mat-card-content>
+
+        <mat-card-actions>
+          <button 
+            mat-flat-button 
+            color="primary" 
+            (click)="onRequestSession(session)"
+            [disabled]="getSpotsRemaining(session) <= 0"
+          >
+            {{ getSpotsRemaining(session) > 0 ? 'Request to Join' : 'Session Full' }}
+          </button>
+        </mat-card-actions>
+      </mat-card>
+    </div>
+  </div>
+</div>

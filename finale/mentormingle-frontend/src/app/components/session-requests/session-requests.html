@@ -1,0 +1,299 @@
+<div class="session-requests-container">
+  <!-- Sidebar Navigation -->
+  <app-navbar [currentUser]="currentUser"></app-navbar>
+
+  <!-- Main Content -->
+  <main class="requests-content">
+    <!-- Header -->
+    <div class="requests-header">
+      <div class="welcome-content">
+        @if (isCoach()) {
+          <h1>Session Requests</h1>
+          <p>Manage incoming session requests from coachees</p>
+        } @else {
+          <h1>My Requests</h1>
+          <p>Track your session requests and their status</p>
+        }
+      </div>
+    </div>
+
+    @if (isLoading()) {
+      <div class="loading-container">
+        <mat-spinner diameter="40"></mat-spinner>
+        <p>Loading session requests...</p>
+      </div>
+    } @else {
+      <mat-card class="requests-card">
+        <mat-tab-group>
+          <mat-tab [label]="'Pending (' + pendingRequests().length + ')'">
+            <div class="tab-content">
+              @if (pendingRequests().length === 0) {
+                <div class="empty-state">
+                  <mat-icon>inbox</mat-icon>
+                  <h3>No pending requests</h3>
+                  <p>New requests will appear here</p>
+                </div>
+              } @else {
+                <div class="requests-grid">
+                  @for (request of pendingRequests(); track request.id) {
+                    <mat-card class="request-card pending">
+                      <mat-card-header>
+                        <div class="request-header">
+                          <div class="session-info">
+                            <h3>{{ request.session.title }}</h3>
+                            <div class="session-details">
+                              <span><mat-icon>event</mat-icon>{{ getFormattedDate(request.session.session_date) }}</span>
+                              <span><mat-icon>schedule</mat-icon>{{ getDurationText(request.session.duration_minutes) }}</span>
+                            </div>
+                          </div>
+                          <mat-chip class="status-chip pending">
+                            <mat-icon>hourglass_empty</mat-icon>
+                            Pending
+                          </mat-chip>
+                        </div>
+                      </mat-card-header>
+
+                      <mat-card-content>
+                        @if (isCoach()) {
+                          <div class="coachee-info">
+                            <img [src]="getFullImageUrl(request.coachee.profile_image_url)" 
+                                 [alt]="request.coachee.first_name + ' ' + request.coachee.last_name"
+                                 class="coachee-avatar">
+                            <div class="coachee-details">
+                              <h4>{{ request.coachee.first_name }} {{ request.coachee.last_name }}</h4>
+                              <p class="coachee-email">{{ request.coachee.email }}</p>
+                              <p class="request-date">
+                                <mat-icon>access_time</mat-icon>
+                                Requested {{ getTimeAgo(request.requested_at) }}
+                              </p>
+                            </div>
+                          </div>
+                        } @else {
+                          <div class="coach-info">
+                            <img [src]="getFullImageUrl(request.session.coach.profile_image_url)" 
+                                 [alt]="request.session.coach.first_name + ' ' + request.session.coach.last_name"
+                                 class="coach-avatar">
+                            <div class="coach-details">
+                              <h4>Coach: {{ request.session.coach.first_name }} {{ request.session.coach.last_name }}</h4>
+                              <p class="coach-email">{{ request.session.coach.email }}</p>
+                              <p class="request-date">
+                                <mat-icon>access_time</mat-icon>
+                                Requested {{ getTimeAgo(request.requested_at) }}
+                              </p>
+                            </div>
+                          </div>
+                        }
+
+                        @if (request.message) {
+                          <div class="message-section">
+                            <h5>@if (isCoach()) { Message from coachee: } @else { Your message: }</h5>
+                            <p class="message-text">{{ request.message }}</p>
+                          </div>
+                        }
+
+                        @if (isCoach()) {
+                          <!-- Response input -->
+                          <mat-form-field appearance="outline" class="response-field">
+                            <mat-label>Response message (optional)</mat-label>
+                            <textarea matInput 
+                                      [(ngModel)]="responseText[request.id]"
+                                      placeholder="Add a personal message..."
+                                      rows="2"></textarea>
+                          </mat-form-field>
+                        }
+                      </mat-card-content>
+
+                      @if (isCoach()) {
+                        <mat-card-actions class="request-actions">
+                          <button mat-flat-button 
+                                  color="primary" 
+                                  (click)="respondToRequest(request.id, 'approved', responseText[request.id])">
+                            <mat-icon>check_circle</mat-icon>
+                            Approve & Add to Session
+                          </button>
+                          <button mat-stroked-button 
+                                  color="warn" 
+                                  (click)="respondToRequest(request.id, 'rejected', responseText[request.id])">
+                            <mat-icon>cancel</mat-icon>
+                            Reject
+                          </button>
+                        </mat-card-actions>
+                      }
+                    </mat-card>
+                  }
+                </div>
+              }
+            </div>
+          </mat-tab>
+
+          <mat-tab [label]="'Approved (' + approvedRequests().length + ')'">
+            <div class="tab-content">
+              @if (approvedRequests().length === 0) {
+                <div class="empty-state">
+                  <mat-icon>check_circle</mat-icon>
+                  <h3>No approved requests</h3>
+                  <p>Approved requests will appear here</p>
+                </div>
+              } @else {
+                <div class="requests-grid">
+                  @for (request of approvedRequests(); track request.id) {
+                    <mat-card class="request-card approved">
+                      <mat-card-header>
+                        <div class="request-header">
+                          <div class="session-info">
+                            <h3>{{ request.session.title }}</h3>
+                            <div class="session-details">
+                              <span><mat-icon>event</mat-icon>{{ getFormattedDate(request.session.session_date) }}</span>
+                              <span><mat-icon>people</mat-icon>{{ request.session.current_participants }}/{{ request.session.max_participants }}</span>
+                            </div>
+                          </div>
+                          <mat-chip class="status-chip approved">
+                            <mat-icon>check_circle</mat-icon>
+                            Approved
+                          </mat-chip>
+                        </div>
+                      </mat-card-header>
+
+                      <mat-card-content>
+                        @if (isCoach()) {
+                          <div class="coachee-info">
+                            <img [src]="getFullImageUrl(request.coachee.profile_image_url)" 
+                                 [alt]="request.coachee.first_name + ' ' + request.coachee.last_name"
+                                 class="coachee-avatar">
+                            <div class="coachee-details">
+                              <h4>{{ request.coachee.first_name }} {{ request.coachee.last_name }}</h4>
+                              <p class="coachee-email">{{ request.coachee.email }}</p>
+                              @if (request.responded_at) {
+                                <p class="response-date">
+                                  <mat-icon>check</mat-icon>
+                                  Approved {{ getTimeAgo(request.responded_at) }}
+                                </p>
+                              }
+                            </div>
+                          </div>
+                        } @else {
+                          <div class="coach-info">
+                            <img [src]="getFullImageUrl(request.session.coach.profile_image_url)" 
+                                 [alt]="request.session.coach.first_name + ' ' + request.session.coach.last_name"
+                                 class="coach-avatar">
+                            <div class="coach-details">
+                              <h4>Coach: {{ request.session.coach.first_name }} {{ request.session.coach.last_name }}</h4>
+                              <p class="coach-email">{{ request.session.coach.email }}</p>
+                              @if (request.responded_at) {
+                                <p class="response-date">
+                                  <mat-icon>check</mat-icon>
+                                  Approved {{ getTimeAgo(request.responded_at) }}
+                                </p>
+                              }
+                            </div>
+                          </div>
+                        }
+
+                        @if (request.message) {
+                          <div class="message-section">
+                            <h5>Original message:</h5>
+                            <p class="message-text">{{ request.message }}</p>
+                          </div>
+                        }
+
+                        @if (request.coach_response) {
+                          <div class="response-section">
+                            <h5>@if (isCoach()) { Your response: } @else { Coach response: }</h5>
+                            <p class="response-text">{{ request.coach_response }}</p>
+                          </div>
+                        }
+                      </mat-card-content>
+                    </mat-card>
+                  }
+                </div>
+              }
+            </div>
+          </mat-tab>
+
+          <mat-tab [label]="'Rejected (' + rejectedRequests().length + ')'">
+            <div class="tab-content">
+              @if (rejectedRequests().length === 0) {
+                <div class="empty-state">
+                  <mat-icon>cancel</mat-icon>
+                  <h3>No rejected requests</h3>
+                  <p>Rejected requests will appear here</p>
+                </div>
+              } @else {
+                <div class="requests-grid">
+                  @for (request of rejectedRequests(); track request.id) {
+                    <mat-card class="request-card rejected">
+                      <mat-card-header>
+                        <div class="request-header">
+                          <div class="session-info">
+                            <h3>{{ request.session.title }}</h3>
+                            <div class="session-details">
+                              <span><mat-icon>event</mat-icon>{{ getFormattedDate(request.session.session_date) }}</span>
+                            </div>
+                          </div>
+                          <mat-chip class="status-chip rejected">
+                            <mat-icon>cancel</mat-icon>
+                            Rejected
+                          </mat-chip>
+                        </div>
+                      </mat-card-header>
+
+                      <mat-card-content>
+                        @if (isCoach()) {
+                          <div class="coachee-info">
+                            <img [src]="getFullImageUrl(request.coachee.profile_image_url)" 
+                                 [alt]="request.coachee.first_name + ' ' + request.coachee.last_name"
+                                 class="coachee-avatar">
+                            <div class="coachee-details">
+                              <h4>{{ request.coachee.first_name }} {{ request.coachee.last_name }}</h4>
+                              <p class="coachee-email">{{ request.coachee.email }}</p>
+                              @if (request.responded_at) {
+                                <p class="response-date">
+                                  <mat-icon>cancel</mat-icon>
+                                  Rejected {{ getTimeAgo(request.responded_at) }}
+                                </p>
+                              }
+                            </div>
+                          </div>
+                        } @else {
+                          <div class="coach-info">
+                            <img [src]="getFullImageUrl(request.session.coach.profile_image_url)" 
+                                 [alt]="request.session.coach.first_name + ' ' + request.session.coach.last_name"
+                                 class="coach-avatar">
+                            <div class="coach-details">
+                              <h4>Coach: {{ request.session.coach.first_name }} {{ request.session.coach.last_name }}</h4>
+                              <p class="coach-email">{{ request.session.coach.email }}</p>
+                              @if (request.responded_at) {
+                                <p class="response-date">
+                                  <mat-icon>cancel</mat-icon>
+                                  Rejected {{ getTimeAgo(request.responded_at) }}
+                                </p>
+                              }
+                            </div>
+                          </div>
+                        }
+
+                        @if (request.message) {
+                          <div class="message-section">
+                            <h5>Original message:</h5>
+                            <p class="message-text">{{ request.message }}</p>
+                          </div>
+                        }
+
+                        @if (request.coach_response) {
+                          <div class="response-section">
+                            <h5>@if (isCoach()) { Your response: } @else { Coach response: }</h5>
+                            <p class="response-text">{{ request.coach_response }}</p>
+                          </div>
+                        }
+                      </mat-card-content>
+                    </mat-card>
+                  }
+                </div>
+              }
+            </div>
+          </mat-tab>
+        </mat-tab-group>
+      </mat-card>
+    }
+  </main>
+</div>

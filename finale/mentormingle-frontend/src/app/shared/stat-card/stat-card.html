@@ -1,0 +1,12 @@
+<mat-card class="stat-card">
+  <mat-card-content>
+    <div class="stat-icon" [style.color]="color">
+      <mat-icon>{{ icon }}</mat-icon>
+    </div>
+    <div class="stat-content">
+      <h3 class="stat-value">{{ value }}</h3>
+      <p class="stat-title">{{ title }}</p>
+      <p class="stat-subtitle" *ngIf="subtitle">{{ subtitle }}</p>
+    </div>
+  </mat-card-content>
+</mat-card>

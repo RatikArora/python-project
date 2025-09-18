@@ -1,0 +1,97 @@
+<div class="find-coaches-container">
+  <!-- Sidebar Navigation -->
+  <app-navbar [currentUser]="currentUser"></app-navbar>
+
+  <!-- Main Content -->
+  <div class="find-coaches-content">
+    <!-- Blue Header Section -->
+    <div class="hero-section">
+      <div class="hero-content">
+        <h1>Find Your Perfect Coach</h1>
+        <p>Connect with world-class coaches to unlock your potential and achieve your goals</p>
+        
+        <!-- Search Bar -->
+        <div class="hero-search">
+          <mat-form-field appearance="outline" class="search-field">
+            <input matInput [formControl]="searchControl" placeholder="Search by name, expertise, or location...">
+            <mat-icon matSuffix>search</mat-icon>
+          </mat-form-field>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filters and Results Section -->
+    <div class="content-section">
+      <!-- Filter Bar -->
+      <div class="filter-bar">
+        <div class="filter-label">Filter Coaches</div>
+        <div class="filter-controls">
+          <!-- Filter Dropdowns -->
+          <mat-form-field appearance="outline" class="filter-select">
+            <mat-label>Specialization</mat-label>
+            <mat-select [formControl]="expertiseControl">
+              <mat-option value="">All Specializations</mat-option>
+              <mat-option *ngFor="let expertise of expertiseAreas" [value]="expertise">
+                {{ expertise }}
+              </mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="filter-select">
+            <mat-label>Price Range</mat-label>
+            <mat-select [formControl]="priceRangeSelectControl">
+              <mat-option value="">Any Price</mat-option>
+              <mat-option value="low">Under $150</mat-option>
+              <mat-option value="medium">$150 - $250</mat-option>
+              <mat-option value="high">Over $250</mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="filter-select">
+            <mat-label>Minimum Rating</mat-label>
+            <mat-select [formControl]="ratingControl">
+              <mat-option value="">Any Rating</mat-option>
+              <mat-option *ngFor="let rating of ratings" [value]="rating">
+                {{ rating }}
+              </mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <button mat-button color="primary" (click)="clearFilters()" class="clear-filters-btn">
+            Clear Filters
+          </button>
+        </div>
+      </div>
+
+      <!-- Results Count -->
+      <div class="results-info">
+        <span>Showing {{ filteredCoaches().length }} of {{ coaches().length }} coaches</span>
+      </div>
+
+      <!-- Loading State -->
+      <div *ngIf="isLoading()" class="loading-container">
+        <mat-spinner diameter="40"></mat-spinner>
+        <p>Finding coaches for you...</p>
+      </div>
+
+      <!-- Coaches Grid -->
+      <div *ngIf="!isLoading()" class="coaches-grid">
+        <app-coach-card 
+          *ngFor="let coach of filteredCoaches()"
+          [coach]="coach"
+          class="coach-card-item">
+        </app-coach-card>
+      </div>
+
+      <!-- No Results -->
+      <div *ngIf="!isLoading() && filteredCoaches().length === 0" class="no-results">
+        <mat-icon>search_off</mat-icon>
+        <h3>No coaches found</h3>
+        <p>Try adjusting your search criteria or clearing some filters.</p>
+        <button mat-raised-button color="primary" (click)="clearFilters()">
+          Clear All Filters
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

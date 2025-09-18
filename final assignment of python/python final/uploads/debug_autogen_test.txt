@@ -1,0 +1,18 @@
+
+    # AutoGen Debug Test
+    
+    This is a test document for debugging the AutoGen workflow system.
+    
+    ## Content for Testing
+    - Multi-agent processing
+    - Document summarization
+    - Entity extraction
+    - Validation workflows
+    
+    ## Test Data
+    Company: Deloitte
+    Location: New York
+    Technology: Azure OpenAI
+    
+    This document should trigger all AutoGen agents for comprehensive testing.
+    

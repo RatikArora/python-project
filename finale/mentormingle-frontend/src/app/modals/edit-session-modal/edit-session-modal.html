@@ -1,0 +1,214 @@
+<div class="edit-session-modal">
+  <!-- Modal Header -->
+  <div class="modal-header">
+    <h2>Edit Session</h2>
+    <button mat-icon-button (click)="onCancel()" class="close-button">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <!-- Modal Content -->
+  <mat-dialog-content class="modal-content">
+    <form [formGroup]="sessionForm" (ngSubmit)="onSubmit()" class="session-form">
+      
+      <!-- Session Title -->
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Session Title</mat-label>
+        <input matInput 
+               formControlName="title"
+               placeholder="e.g., Leadership Development Session"
+               maxlength="100">
+        <mat-error *ngIf="sessionForm.get('title')?.invalid && sessionForm.get('title')?.touched">
+          {{ getErrorMessage('title') }}
+        </mat-error>
+      </mat-form-field>
+
+      <!-- Description -->
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Description</mat-label>
+        <textarea matInput 
+                  formControlName="description"
+                  placeholder="Describe what this session will cover..."
+                  rows="4"
+                  maxlength="500"></textarea>
+        <mat-error *ngIf="sessionForm.get('description')?.invalid && sessionForm.get('description')?.touched">
+          {{ getErrorMessage('description') }}
+        </mat-error>
+      </mat-form-field>
+
+      <!-- Topic and Duration Row -->
+      <div class="form-row">
+        <mat-form-field appearance="outline" class="half-width">
+          <mat-label>Topic</mat-label>
+          <mat-select formControlName="topic_tags">
+            <mat-option *ngFor="let topic of topics" [value]="topic">
+              {{ topic }}
+            </mat-option>
+          </mat-select>
+          <mat-error *ngIf="sessionForm.get('topic_tags')?.invalid && sessionForm.get('topic_tags')?.touched">
+            {{ getErrorMessage('topic_tags') }}
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="half-width">
+          <mat-label>Duration (minutes)</mat-label>
+          <mat-select formControlName="duration_minutes">
+            <mat-option *ngFor="let duration of durations" [value]="duration.value">
+              {{ duration.label }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      <!-- Date and Time Row -->
+      <div class="form-row">
+        <mat-form-field appearance="outline" class="half-width">
+          <mat-label>Date</mat-label>
+          <input matInput 
+                 [matDatepicker]="picker"
+                 formControlName="session_date"
+                 [min]="minDate"
+                 readonly>
+          <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+          <mat-datepicker #picker></mat-datepicker>
+          <mat-error *ngIf="sessionForm.get('session_date')?.invalid && sessionForm.get('session_date')?.touched">
+            Date is required
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="half-width">
+          <mat-label>Time</mat-label>
+          <input matInput 
+                 type="time"
+                 formControlName="session_time">
+          <mat-icon matSuffix>schedule</mat-icon>
+          <mat-error *ngIf="sessionForm.get('session_time')?.invalid && sessionForm.get('session_time')?.touched">
+            Time is required
+          </mat-error>
+        </mat-form-field>
+      </div>
+
+      <!-- Format -->
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Format</mat-label>
+        <mat-select formControlName="format">
+          <mat-option *ngFor="let format of formats" [value]="format.value">
+            {{ format.label }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <!-- Additional Fields Row -->
+      <div class="form-row">
+        <mat-form-field appearance="outline" class="half-width">
+          <mat-label>Max Participants</mat-label>
+          <input matInput 
+                 type="number"
+                 formControlName="max_participants"
+                 min="1"
+                 max="50">
+          <mat-error *ngIf="sessionForm.get('max_participants')?.invalid && sessionForm.get('max_participants')?.touched">
+            {{ getErrorMessage('max_participants') }}
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="half-width">
+          <mat-label>Price (optional)</mat-label>
+          <input matInput 
+                 type="number"
+                 formControlName="price"
+                 min="0"
+                 step="0.01">
+          <span matTextPrefix>$</span>
+        </mat-form-field>
+      </div>
+
+      <!-- Status Selection -->
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Session Status</mat-label>
+        <mat-select formControlName="status">
+          <mat-option value="draft">
+            <mat-icon>edit</mat-icon>
+            Draft - Save for later editing
+          </mat-option>
+          <mat-option value="published">
+            <mat-icon>publish</mat-icon>
+            Published - Make visible to coachees
+          </mat-option>
+          <mat-option value="cancelled">
+            <mat-icon>cancel</mat-icon>
+            Cancelled - Cancel this session
+          </mat-option>
+        </mat-select>
+        <mat-hint>Choose whether to save as draft, publish, or cancel the session</mat-hint>
+      </mat-form-field>
+
+      <!-- Location (conditional) -->
+      <mat-form-field appearance="outline" 
+                      class="full-width"
+                      *ngIf="sessionForm.get('format')?.value !== 'online'">
+        <mat-label>Location</mat-label>
+        <input matInput 
+               formControlName="location"
+               placeholder="Enter location details">
+        <mat-icon matSuffix>location_on</mat-icon>
+      </mat-form-field>
+
+      <!-- Meeting Link (conditional) -->
+      <mat-form-field appearance="outline" 
+                      class="full-width"
+                      *ngIf="sessionForm.get('format')?.value === 'online' || sessionForm.get('format')?.value === 'hybrid'">
+        <mat-label>Meeting Link (optional)</mat-label>
+        <input matInput 
+               formControlName="meeting_link"
+               placeholder="https://zoom.us/j/..."
+               type="url">
+        <mat-icon matSuffix>link</mat-icon>
+      </mat-form-field>
+
+    </form>
+  </mat-dialog-content>
+
+  <!-- Modal Actions -->
+  <div class="modal-actions">
+    <div class="left-actions">
+      <button mat-stroked-button 
+              color="warn"
+              type="button"
+              (click)="onCancelSession()"
+              [disabled]="isLoading()"
+              class="cancel-button">
+        <mat-icon>cancel</mat-icon>
+        Cancel Session
+      </button>
+      
+      <button mat-stroked-button 
+              color="warn"
+              type="button"
+              (click)="onDeleteSession()"
+              [disabled]="isLoading()"
+              *ngIf="session.current_participants === 0"
+              class="delete-button">
+        <mat-icon>delete</mat-icon>
+        Delete Session
+      </button>
+    </div>
+    
+    <div class="right-actions">
+      <button mat-stroked-button 
+              type="button"
+              (click)="onCancel()"
+              [disabled]="isLoading()">
+        Cancel
+      </button>
+      <button mat-flat-button 
+              color="primary"
+              type="submit"
+              (click)="onSubmit()"
+              [disabled]="!sessionForm.valid || isLoading()">
+        <mat-spinner *ngIf="isLoading()" diameter="16" class="spinner"></mat-spinner>
+        <span *ngIf="!isLoading()">Update Session</span>
+      </button>
+    </div>
+  </div>
+</div>

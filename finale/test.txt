@@ -1,0 +1,347 @@
+# MentorMingle API - Complete Endpoint Testing Guide
+# Base URL: http://localhost:8000
+# All endpoints accept JSON and return JSON responses
+
+========================================
+🔐 AUTHENTICATION ENDPOINTS
+========================================
+
+1. REGISTER USER
+POST /register
+Content-Type: application/json
+
+{
+  "email": "test@example.com",
+  "password": "TestPass123!",
+  "confirm_password": "TestPass123!",
+  "first_name": "John",
+  "last_name": "Doe",
+  "role": "coachee",
+  "phone": "+1234567890",
+  "location": "New York"
+}
+
+For Coach Registration (additional fields):
+{
+  "email": "coach@example.com",
+  "password": "CoachPass123!",
+  "confirm_password": "CoachPass123!",
+  "first_name": "Jane",
+  "last_name": "Smith",
+  "role": "coach",
+  "phone": "+1234567891",
+  "location": "San Francisco",
+  "bio": "Experienced leadership coach",
+  "expertise_areas": "Leadership, Career Development",
+  "hourly_rate": 50.0
+}
+
+2. LOGIN USER
+POST /login
+Content-Type: application/json
+
+{
+  "email": "test@example.com",
+  "password": "TestPass123!"
+}
+
+Response includes access_token - use in Authorization header for protected endpoints.
+
+========================================
+👤 USER MANAGEMENT ENDPOINTS
+========================================
+
+Authorization: Bearer YOUR_ACCESS_TOKEN
+
+3. GET CURRENT USER PROFILE
+GET /users/me
+
+4. UPDATE USER PROFILE
+PUT /users/me/profile
+Content-Type: application/json
+
+{
+  "first_name": "Updated Name",
+  "last_name": "Updated Last",
+  "bio": "Updated bio",
+  "phone": "+9876543210",
+  "location": "Updated Location",
+  "goals": "Learn new skills",
+  "interests": "Technology, Leadership"
+}
+
+5. GET COACH AVAILABILITY (Coaches only)
+GET /users/me/availability
+
+6. UPDATE COACH AVAILABILITY (Coaches only)
+PUT /users/me/availability
+Content-Type: application/json
+
+{
+  "monday": {"available": true, "start_time": "09:00", "end_time": "17:00"},
+  "tuesday": {"available": true, "start_time": "09:00", "end_time": "17:00"},
+  "wednesday": {"available": false},
+  "thursday": {"available": true, "start_time": "10:00", "end_time": "16:00"},
+  "friday": {"available": true, "start_time": "09:00", "end_time": "15:00"},
+  "saturday": {"available": false},
+  "sunday": {"available": false}
+}
+
+7. GET ALL COACHES
+GET /users/coaches
+
+========================================
+📊 ADMIN ENDPOINTS (Admin users only)
+========================================
+
+8. GET ADMIN STATISTICS
+GET /users/admin/stats
+
+9. GET ALL USERS (Admin)
+GET /users/admin/users
+
+10. TOGGLE USER STATUS (Admin)
+PUT /users/admin/users/{user_id}/toggle
+Content-Type: application/json
+
+{} (Empty body)
+
+11. GET ALL SESSIONS (Admin)
+GET /users/admin/sessions
+
+12. UPDATE SESSION STATUS (Admin)
+PUT /users/admin/sessions/{session_id}/status
+Content-Type: application/json
+
+{
+  "status": "cancelled"
+}
+
+Valid statuses: "published", "full", "in_progress", "completed", "cancelled"
+
+========================================
+🎯 SESSION MANAGEMENT ENDPOINTS
+========================================
+
+13. CREATE SESSION (Coaches only)
+POST /sessions
+Content-Type: application/json
+
+{
+  "title": "Python Programming Basics",
+  "description": "Learn the fundamentals of Python programming",
+  "topic_tags": "Programming",
+  "max_participants": 5,
+  "price": 25.0,
+  "duration_minutes": 60,
+  "location": "Online",
+  "meeting_link": "https://zoom.us/j/123456789",
+  "session_date": "2025-12-01T10:00:00"
+}
+
+14. GET ALL SESSIONS
+GET /sessions
+
+Query Parameters:
+- skip: int (default: 0) - Number of sessions to skip
+- limit: int (default: 20, max: 100) - Number of sessions to return
+- status: SessionStatus - Filter by status ("published", "full", etc.)
+- coach_id: int - Filter by specific coach
+- upcoming_only: bool (default: true) - Show only upcoming sessions
+
+Examples:
+GET /sessions?skip=0&limit=10
+GET /sessions?coach_id=1
+GET /sessions?status=published
+GET /sessions?upcoming_only=false
+
+15. GET SESSION BY ID
+GET /sessions/{session_id}
+
+16. UPDATE SESSION (Session owner only)
+PUT /sessions/{session_id}
+Content-Type: application/json
+
+{
+  "title": "Updated Session Title",
+  "description": "Updated description",
+  "price": 30.0,
+  "max_participants": 8
+}
+
+17. DELETE SESSION (Session owner only)
+DELETE /sessions/{session_id}
+
+========================================
+📝 SESSION REQUEST ENDPOINTS
+========================================
+
+18. REQUEST TO JOIN SESSION (Coachees only)
+POST /sessions/{session_id}/requests
+Content-Type: application/json
+
+{
+  "message": "I'm interested in learning Python and would love to join this session."
+}
+
+19. GET SESSION REQUESTS (Session coach only)
+GET /sessions/{session_id}/requests
+
+20. GET MY SESSION REQUESTS (Coachees only)
+GET /sessions/my-requests
+
+21. RESPOND TO SESSION REQUEST (Session coach only)
+PUT /sessions/requests/{request_id}
+Content-Type: application/json
+
+{
+  "status": "approved",
+  "coach_response": "Welcome! Looking forward to teaching you Python."
+}
+
+Valid statuses: "approved", "rejected"
+
+========================================
+🔔 NOTIFICATION ENDPOINTS
+========================================
+
+22. GET USER NOTIFICATIONS
+GET /notifications
+
+========================================
+📤 FILE UPLOAD ENDPOINTS
+========================================
+
+23. UPLOAD PROFILE IMAGE
+POST /upload/profile-image
+Content-Type: multipart/form-data
+
+Form data:
+- file: Image file (JPEG, PNG, WebP, max 5MB)
+
+24. DELETE PROFILE IMAGE
+DELETE /upload/profile-image
+
+========================================
+🏥 SYSTEM ENDPOINTS
+========================================
+
+25. API HEALTH CHECK
+GET /
+
+26. DETAILED HEALTH CHECK
+GET /health
+
+========================================
+📋 TESTING WORKFLOW EXAMPLES
+========================================
+
+COMPLETE USER FLOW - COACH:
+1. POST /register (role: "coach")
+2. POST /login
+3. GET /users/me
+4. PUT /users/me/availability
+5. POST /sessions (create a session)
+6. GET /sessions (view all sessions)
+7. GET /sessions/{session_id}/requests (check for requests)
+
+COMPLETE USER FLOW - COACHEE:
+1. POST /register (role: "coachee")
+2. POST /login
+3. GET /users/coaches (find coaches)
+4. GET /sessions (find sessions)
+5. POST /sessions/{session_id}/requests (request to join)
+6. GET /sessions/my-requests (check request status)
+7. GET /notifications (check for approval notifications)
+
+ADMIN FLOW:
+1. POST /register (role: "admin") or login as existing admin
+2. POST /login
+3. GET /users/admin/stats (view system stats)
+4. GET /users/admin/users (manage users)
+5. GET /users/admin/sessions (manage sessions)
+6. PUT /users/admin/users/{user_id}/toggle (activate/deactivate users)
+
+========================================
+🔧 TESTING TOOLS
+========================================
+
+CURL Examples:
+
+# Register
+curl -X POST "http://localhost:8000/register" \
+-H "Content-Type: application/json" \
+-d '{"email":"test@example.com","password":"TestPass123!","confirm_password":"TestPass123!","first_name":"John","last_name":"Doe","role":"coachee","phone":"+1234567890","location":"New York"}'
+
+# Login
+curl -X POST "http://localhost:8000/login" \
+-H "Content-Type: application/json" \
+-d '{"email":"test@example.com","password":"TestPass123!"}'
+
+# Get Profile (replace TOKEN with actual token)
+curl -X GET "http://localhost:8000/users/me" \
+-H "Authorization: Bearer YOUR_TOKEN"
+
+# Get Sessions
+curl -X GET "http://localhost:8000/sessions"
+
+POSTMAN COLLECTION:
+1. Create environment with base_url = http://localhost:8000
+2. Create variable {{token}} for storing access token
+3. Use {{base_url}} and {{token}} in requests
+4. Set Authorization: Bearer {{token}} for protected endpoints
+
+PYTHON REQUESTS:
+import requests
+
+# Login and get token
+response = requests.post("http://localhost:8000/login", 
+    json={"email": "test@example.com", "password": "TestPass123!"})
+token = response.json()["access_token"]
+
+# Use token for authenticated requests
+headers = {"Authorization": f"Bearer {token}"}
+profile = requests.get("http://localhost:8000/users/me", headers=headers)
+print(profile.json())
+
+========================================
+📊 RESPONSE FORMATS
+========================================
+
+SUCCESS RESPONSES:
+- Registration: 201 Created with user data
+- Login: 200 OK with access_token and user data
+- GET requests: 200 OK with requested data
+- PUT requests: 200 OK with updated data
+- DELETE requests: 204 No Content
+
+ERROR RESPONSES:
+- 400 Bad Request: Validation errors, invalid data
+- 401 Unauthorized: Missing or invalid token
+- 403 Forbidden: Insufficient permissions
+- 404 Not Found: Resource doesn't exist
+- 422 Unprocessable Entity: Schema validation errors
+- 500 Internal Server Error: Server-side errors
+
+========================================
+🚀 QUICK START COMMANDS
+========================================
+
+# Start the backend server
+cd mentormingle-backend
+python -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+
+# Run backend tests
+python -m pytest tests/ -v
+
+# Create admin user (run populate script)
+python create_admin.py
+
+# Populate with demo data
+python populate_fake_data.py
+
+# API Documentation (after starting server)
+http://localhost:8000/docs (Swagger UI)
+http://localhost:8000/redoc (ReDoc)
+
+========================================

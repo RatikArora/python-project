@@ -1,0 +1,175 @@
+<div class="sessions-container">
+  <!-- Sidebar Navigation -->
+  <app-navbar [currentUser]="currentUser"></app-navbar>
+
+  <!-- Main Content -->
+  <main class="sessions-content">
+    <!-- Header Section -->
+    <section class="sessions-header">
+      <div class="header-content">
+        @if (isCoach()) {
+          <h1>My Sessions</h1>
+          <p>Manage your coaching sessions and create new ones</p>
+        } @else {
+          <h1>Browse Sessions</h1>
+          <p>Find and join coaching sessions that match your interests</p>
+        }
+      </div>
+      @if (isCoach()) {
+        <div class="header-actions">
+          <button mat-raised-button 
+                  color="primary" 
+                  (click)="onCreateSession()">
+            <mat-icon>add</mat-icon>
+            Create Session
+          </button>
+        </div>
+      }
+    </section>
+
+    <!-- Stats Grid -->
+    <section class="stats-section">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon">
+            <mat-icon>event</mat-icon>
+          </div>
+          <div class="stat-content">
+            <div class="stat-number">{{ totalSessions }}</div>
+            <div class="stat-label">@if (isCoach()) { My Sessions } @else { Available Sessions }</div>
+          </div>
+        </div>
+        
+        <div class="stat-card upcoming">
+          <div class="stat-icon">
+            <mat-icon>schedule</mat-icon>
+          </div>
+          <div class="stat-content">
+            <div class="stat-number">{{ upcomingSessions }}</div>
+            <div class="stat-label">Upcoming</div>
+          </div>
+        </div>
+        
+        <div class="stat-card completed">
+          <div class="stat-icon">
+            <mat-icon>check_circle</mat-icon>
+          </div>
+          <div class="stat-content">
+            <div class="stat-number">{{ completedSessions }}</div>
+            <div class="stat-label">Completed</div>
+          </div>
+        </div>
+        
+        <div class="stat-card coaches">
+          <div class="stat-icon">
+            <mat-icon>people</mat-icon>
+          </div>
+          <div class="stat-content">
+            <div class="stat-number">{{ activeCoaches }}</div>
+            <div class="stat-label">@if (isCoach()) { Sessions Created } @else { Active Coaches }</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sessions List -->
+    <section class="sessions-list-section">
+      <mat-card class="sessions-card">
+        <!-- Simple tabs -->
+        <mat-tab-group [(selectedIndex)]="selectedTab" (selectedTabChange)="onTabChange($event)">
+          <mat-tab label="All">
+            <div class="tab-content">
+              @if (isLoading) {
+                <div class="loading-state">
+                  <mat-icon>refresh</mat-icon>
+                  <p>Loading sessions...</p>
+                </div>
+              } @else if (filteredSessions.length === 0) {
+                <div class="empty-state">
+                  <mat-icon>event_busy</mat-icon>
+                  <h3>No sessions found</h3>
+                  @if (isCoach()) {
+                    <p>You haven't created any sessions yet.</p>
+                    <button mat-raised-button color="primary" (click)="onCreateSession()">
+                      Create Your First Session
+                    </button>
+                  } @else {
+                    <p>No sessions available at the moment.</p>
+                  }
+                </div>
+              } @else {
+                <div class="sessions-grid">
+                  @for (session of filteredSessions; track session.id) {
+                    <app-session-card 
+                      [session]="session"
+                      [userRole]="getUserRole()"
+                      [currentUser]="currentUser"
+                      [showActions]="true"
+                      (joinRequest)="onJoinSession($event)" (sessionUpdated)="loadSessions()">
+                    </app-session-card>
+                  }
+                </div>
+              }
+            </div>
+          </mat-tab>
+          <mat-tab label="Upcoming">
+            <div class="tab-content">
+              @if (isLoading) {
+                <div class="loading-state">
+                  <mat-icon>refresh</mat-icon>
+                  <p>Loading sessions...</p>
+                </div>
+              } @else if (filteredSessions.length === 0) {
+                <div class="empty-state">
+                  <mat-icon>schedule</mat-icon>
+                  <h3>No upcoming sessions</h3>
+                  <p>@if (isCoach()) { Create a session to get started } @else { Check back later for new sessions }</p>
+                </div>
+              } @else {
+                <div class="sessions-grid">
+                  @for (session of filteredSessions; track session.id) {
+                    <app-session-card 
+                      [session]="session"
+                      [userRole]="getUserRole()"
+                      [currentUser]="currentUser"
+                      [showActions]="true"
+                      (joinRequest)="onJoinSession($event)" (sessionUpdated)="loadSessions()">
+                    </app-session-card>
+                  }
+                </div>
+              }
+            </div>
+          </mat-tab>
+          <mat-tab label="Completed">
+            <div class="tab-content">
+              @if (isLoading) {
+                <div class="loading-state">
+                  <mat-icon>refresh</mat-icon>
+                  <p>Loading sessions...</p>
+                </div>
+              } @else if (filteredSessions.length === 0) {
+                <div class="empty-state">
+                  <mat-icon>check_circle_outline</mat-icon>
+                  <h3>No completed sessions</h3>
+                  <p>Completed sessions will appear here</p>
+                </div>
+              } @else {
+                <div class="sessions-grid">
+                  @for (session of filteredSessions; track session.id) {
+                    <app-session-card 
+                      [session]="session"
+                      [userRole]="getUserRole()"
+                      [currentUser]="currentUser"
+                      [showActions]="true"
+                      (joinRequest)="onJoinSession($event)" (sessionUpdated)="loadSessions()">
+                    </app-session-card>
+                  }
+                </div>
+              }
+            </div>
+          </mat-tab>
+        </mat-tab-group>
+      </mat-card>
+    </section>
+  </main>
+</div>

@@ -1,0 +1,272 @@
+.find-coaches-container {
+  display: flex;
+  min-height: 100vh;
+  background: #f8f9fa;
+
+  .find-coaches-content {
+    flex: 1;
+    margin-left: 280px;
+
+    .hero-section {
+      background: linear-gradient(135deg, #4285f4 0%, #1a73e8 100%);
+      color: white;
+      padding: 4rem 2rem;
+      text-align: center;
+
+      .hero-content {
+        max-width: 800px;
+        margin: 0 auto;
+
+        h1 {
+          font-size: 2.5rem;
+          font-weight: 600;
+          margin-bottom: 1rem;
+          line-height: 1.2;
+        }
+
+        p {
+          font-size: 1.1rem;
+          margin-bottom: 3rem;
+          opacity: 0.9;
+          line-height: 1.5;
+        }
+
+        .hero-search {
+          max-width: 800px; // Changed from 500px to make it wider
+          margin: 0 auto;
+
+          .search-field {
+            width: 100%;
+            
+            ::ng-deep .mat-mdc-form-field-wrapper {
+              border-radius: 12px; // Slightly more rounded
+              box-shadow: 0 4px 12px rgba(255, 255, 255, 0.2); // Add subtle shadow
+              background: white;
+              
+            }
+
+            ::ng-deep .mat-mdc-text-field-wrapper {
+              border-radius: 12px;
+              background: white !important;
+            }
+
+            ::ng-deep .mat-mdc-form-field-outline {
+              color: white
+            }
+
+            ::ng-deep .mat-mdc-form-field-outline-thick {
+              color: white
+            }
+
+            input {
+              color: #202124;
+              font-size: 16px;
+              background: white !important;
+            }
+
+            ::ng-deep .mat-mdc-form-field-icon-suffix {
+              color: #9aa0a6;
+            }
+
+            // Ensure placeholder is visible
+            ::ng-deep .mat-mdc-form-field-label {
+              color: #9aa0a6 !important;
+            }
+          }
+        }
+
+      }
+    }
+
+    .content-section {
+      padding: 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+
+      .filter-bar {
+        background: white;
+        border-radius: 8px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+
+        .filter-label {
+          font-size: 16px;
+          font-weight: 600;
+          color: #202124;
+          margin-bottom: 1rem;
+        }
+
+        .filter-controls {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 1rem;
+          align-items: center;
+
+          .filter-select {
+            min-width: 160px;
+            flex: 1;
+          }
+
+          .clear-filters-btn {
+            margin-left: auto;
+            color: #4285f4;
+            font-weight: 500;
+          }
+        }
+      }
+
+      .results-info {
+        margin-bottom: 1.5rem;
+        font-size: 14px;
+        color: #5f6368;
+      }
+
+      .loading-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 4rem 2rem;
+        text-align: center;
+
+        mat-spinner {
+          margin-bottom: 1.5rem;
+        }
+
+        p {
+          font-size: 1.1rem;
+          color: #7f8c8d;
+          margin: 0;
+        }
+      }
+
+      .coaches-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+
+        .coach-card-item {
+          transition: transform 0.2s ease;
+
+          &:hover {
+            transform: translateY(-2px);
+          }
+        }
+      }
+
+      .no-results {
+        text-align: center;
+        padding: 4rem 2rem;
+        color: #7f8c8d;
+
+        mat-icon {
+          font-size: 4rem;
+          width: 4rem;
+          height: 4rem;
+          margin-bottom: 1rem;
+          color: #bdc3c7;
+        }
+
+        h3 {
+          font-size: 1.5rem;
+          margin-bottom: 1rem;
+          color: #2c3e50;
+        }
+
+        p {
+          font-size: 1rem;
+          margin-bottom: 2rem;
+          max-width: 400px;
+          margin-left: auto;
+          margin-right: auto;
+        }
+
+        button {
+          min-width: 180px;
+          height: 48px;
+          border-radius: 8px;
+        }
+      }
+    }
+  }
+}
+
+// Mobile-first responsive design
+@media (max-width: 768px) {
+  .find-coaches-container {
+    .find-coaches-content {
+      margin-left: 0;
+
+      .hero-section {
+        padding: 3rem 1rem;
+
+        .hero-content {
+          h1 {
+            font-size: 2rem;
+          }
+
+          p {
+            font-size: 1rem;
+            margin-bottom: 2rem;
+          }
+
+          .hero-search {
+            max-width: 100%;
+          }
+        }
+      }
+
+      .content-section {
+        padding: 1rem;
+
+        .filter-bar {
+          padding: 1rem;
+
+          .filter-controls {
+            flex-direction: column;
+            align-items: stretch;
+
+            .filter-select {
+              min-width: unset;
+            }
+
+            .clear-filters-btn {
+              margin-left: 0;
+              align-self: center;
+              margin-top: 1rem;
+            }
+          }
+        }
+
+        .coaches-grid {
+          grid-template-columns: 1fr;
+          gap: 1rem;
+        }
+      }
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .find-coaches-container {
+    .find-coaches-content {
+      .hero-section {
+        padding: 2rem 1rem;
+
+        .hero-content h1 {
+          font-size: 1.75rem;
+        }
+      }
+
+      .content-section {
+        padding: 0.75rem;
+
+        .filter-bar {
+          padding: 0.75rem;
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,325 @@
+<div class="profile-container">
+  <app-navbar [currentUser]="currentUser"></app-navbar>
+  
+  <main class="profile-content">
+    <div class="profile-header">
+      <h1>Profile Settings</h1>
+      <p>Manage your account information and preferences</p>
+    </div>
+
+    <!-- Stats Section -->
+    <section class="stats-section">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon">
+            <mat-icon>event</mat-icon>
+          </div>
+          <div class="stat-content">
+            <div class="stat-number">{{ totalSessions }}</div>
+            <div class="stat-label">{{ isCoach() ? 'My Sessions' : 'Sessions Attended' }}</div>
+          </div>
+        </div>
+        
+        <div class="stat-card upcoming">
+          <div class="stat-icon">
+            <mat-icon>schedule</mat-icon>
+          </div>
+          <div class="stat-content">
+            <div class="stat-number">{{ upcomingSessions }}</div>
+            <div class="stat-label">Upcoming</div>
+          </div>
+        </div>
+        
+        <div class="stat-card completed">
+          <div class="stat-icon">
+            <mat-icon>check_circle</mat-icon>
+          </div>
+          <div class="stat-content">
+            <div class="stat-number">{{ completedSessions }}</div>
+            <div class="stat-label">Completed</div>
+          </div>
+        </div>
+        
+        <div class="stat-card coaches" *ngIf="isCoach()">
+          <div class="stat-icon">
+            <mat-icon>monetization_on</mat-icon>
+          </div>
+          <div class="stat-content">
+            <div class="stat-number">${{ calculateEarnings() }}</div>
+            <div class="stat-label">Total Earnings</div>
+          </div>
+        </div>
+
+        <div class="stat-card coaches" *ngIf="isCoachee()">
+          <div class="stat-icon">
+            <mat-icon>people</mat-icon>
+          </div>
+          <div class="stat-content">
+            <div class="stat-number">{{ activeCoaches }}</div>
+            <div class="stat-label">Active Coaches</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Verification Status -->
+    <mat-card class="verification-card" *ngIf="isCoach()">
+      <mat-card-content>
+        <div class="verification-status">
+          <div class="status-badge" [ngClass]="{'verified': canBeVerified(), 'unverified': !canBeVerified()}">
+            <mat-icon>{{ canBeVerified() ? 'verified' : 'warning' }}</mat-icon>
+            <span>{{ canBeVerified() ? 'VERIFIED' : 'UNVERIFIED' }}</span>
+          </div>
+          <div class="status-text">
+            <p *ngIf="canBeVerified()">Your profile is complete and verified!</p>
+            <p *ngIf="!canBeVerified()">Complete all required fields to get verified.</p>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="profile-card">
+      <mat-card-header>
+        <mat-card-title>Personal Information</mat-card-title>
+        <button mat-button 
+                color="primary" 
+                (click)="toggleEdit()"
+                class="edit-btn">
+          <mat-icon>{{ isEditing ? 'close' : 'edit' }}</mat-icon>
+          {{ isEditing ? 'Cancel' : 'Edit Profile' }}
+        </button>
+      </mat-card-header>
+
+      <mat-card-content>
+        <form [formGroup]="profileForm" (ngSubmit)="onSubmit()">
+          <div class="form-grid">
+            <!-- Profile Photo Section -->
+            <div class="form-section profile-photo-section">
+              <h3>Profile Photo</h3>
+              <div class="photo-upload-container">
+                <div class="current-photo">
+                  <img [src]="getFullImageUrl(currentPhotoUrl) || '/assets/default-avatar.png'" 
+                       [alt]="userProfile?.first_name + ' ' + userProfile?.last_name"
+                       class="profile-photo">
+                </div>
+                <div class="photo-actions" *ngIf="isEditing">
+                  <input type="file" 
+                         #fileInput 
+                         (change)="onFileSelected($event)"
+                         accept="image/*"
+                         style="display: none;">
+                  <button type="button" 
+                          mat-raised-button 
+                          color="primary"
+                          (click)="fileInput.click()">
+                <mat-icon>cloud_upload</mat-icon>
+                    Upload Photo
+                  </button>
+                  <button type="button" 
+                          mat-raised-button 
+                          color="warn"
+                          (click)="removePhoto()"
+                          *ngIf="currentPhotoUrl && currentPhotoUrl !== '/assets/default-avatar.png'">
+                    <mat-icon>delete</mat-icon>
+                    Remove
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Basic Info -->
+            <div class="form-section">
+              <h3>Basic Information</h3>
+              
+              <div class="form-row">
+                <mat-form-field appearance="outline" class="form-field">
+                  <mat-label>First Name</mat-label>
+                  <input matInput 
+                         formControlName="first_name"
+                         [readonly]="!isEditing">
+                  <mat-error>{{ getFieldError('first_name') }}</mat-error>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="form-field">
+                  <mat-label>Last Name</mat-label>
+                  <input matInput 
+                         formControlName="last_name"
+                         [readonly]="!isEditing">
+                  <mat-error>{{ getFieldError('last_name') }}</mat-error>
+                </mat-form-field>
+              </div>
+
+              <mat-form-field appearance="outline" class="form-field">
+                <mat-label>Email</mat-label>
+                <input matInput 
+                       type="email"
+         [value]="isEditing ? profileForm.get('email')?.value : maskEmail(profileForm.get('email')?.value || '')"
+         [readonly]="true">
+                <mat-error>{{ getFieldError('email') }}</mat-error>
+              </mat-form-field>
+
+              <div class="form-row">
+                <mat-form-field appearance="outline" class="form-field">
+                  <mat-label>Phone</mat-label>
+                  <input matInput 
+                         *ngIf="isEditing"
+                         formControlName="phone"
+                         placeholder="Enter phone number">
+                  <input matInput 
+                         *ngIf="!isEditing"
+                         [value]="maskPhone(profileForm.get('phone')?.value || '')"
+                         [readonly]="true">
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="form-field">
+                  <mat-label>Location</mat-label>
+                  <input matInput 
+                         formControlName="location"
+                         [readonly]="!isEditing">
+                </mat-form-field>
+              </div>
+            </div>
+
+            <!-- Professional Info -->
+            <div class="form-section">
+              <h3>Professional Information</h3>
+              
+              <mat-form-field appearance="outline" class="form-field">
+                <mat-label>Bio</mat-label>
+                <textarea matInput 
+                          rows="4"
+                          formControlName="bio"
+                          [readonly]="!isEditing"
+                          placeholder="Tell us about yourself..."></textarea>
+              </mat-form-field>
+
+              <!-- Coach-specific fields -->
+              <div *ngIf="isCoach()">
+                <mat-form-field appearance="outline" class="form-field">
+                  <mat-label>Expertise Areas *</mat-label>
+                  <input matInput 
+                         formControlName="expertise_areas"
+                         [readonly]="!isEditing"
+                         placeholder="e.g., Leadership, Career Development, Life Coaching">
+                </mat-form-field>
+
+                <div class="form-row">
+                  <mat-form-field appearance="outline" class="form-field">
+                    <mat-label>Hourly Rate ($) *</mat-label>
+                    <input matInput 
+                           type="number"
+                           formControlName="hourly_rate"
+                           [readonly]="!isEditing"
+                           placeholder="150">
+                  </mat-form-field>
+
+                  <mat-form-field appearance="outline" class="form-field">
+                    <mat-label>Experience Level *</mat-label>
+                    <input matInput 
+                           formControlName="experience_level"
+                           [readonly]="!isEditing"
+                           placeholder="e.g., Senior, Expert, Beginner">
+                  </mat-form-field>
+                </div>
+
+                <!-- Availability Settings -->
+                <div class="availability-section">
+                  <h4>Weekly Availability</h4>
+                  <p class="availability-description">Set your available hours for coaching sessions</p>
+                  
+                  <!-- Editable availability grid -->
+                  <div class="availability-grid" *ngIf="isEditing">
+                    <div class="availability-day" *ngFor="let day of daysOfWeek; let i = index">
+                      <div class="day-header">
+                        <mat-checkbox 
+                          [(ngModel)]="availability[day].enabled"
+                          [ngModelOptions]="{standalone: true}"
+                          class="day-checkbox">
+                          {{ getDayName(day) }}
+                        </mat-checkbox>
+                      </div>
+                      
+                      <div class="time-inputs" *ngIf="availability[day].enabled">
+                        <mat-form-field appearance="outline" class="time-field">
+                          <mat-label>Start</mat-label>
+                          <mat-select [(ngModel)]="availability[day].startTime" [ngModelOptions]="{standalone: true}">
+                            <mat-option *ngFor="let time of timeOptions" [value]="time.value">
+                              {{ time.label }}
+                            </mat-option>
+                          </mat-select>
+                        </mat-form-field>
+                        
+                        <span class="time-separator">to</span>
+                        
+                        <mat-form-field appearance="outline" class="time-field">
+                          <mat-label>End</mat-label>
+                          <mat-select [(ngModel)]="availability[day].endTime" [ngModelOptions]="{standalone: true}">
+                            <mat-option *ngFor="let time of timeOptions" [value]="time.value">
+                              {{ time.label }}
+                            </mat-option>
+                          </mat-select>
+                        </mat-form-field>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Always visible availability display -->
+                  <div class="availability-display" *ngIf="!isEditing">
+                    <div class="available-days">
+                      <div class="available-day" *ngFor="let day of daysOfWeek">
+                        <span class="day-name" [class.enabled]="availability[day].enabled">
+                          {{ getDayName(day) }}
+                        </span>
+                        <span class="day-time" *ngIf="availability[day].enabled">
+                          {{ formatTime(availability[day].startTime) }} - {{ formatTime(availability[day].endTime) }}
+                        </span>
+                        <span class="day-time unavailable" *ngIf="!availability[day].enabled">
+                          Unavailable
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+
+              <!-- Coachee-specific fields -->
+              <div *ngIf="isCoachee()">
+                <mat-form-field appearance="outline" class="form-field">
+                  <mat-label>Goals</mat-label>
+                  <textarea matInput 
+                            rows="3"
+                            formControlName="goals"
+                            [readonly]="!isEditing"
+                            placeholder="What are your goals?"></textarea>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="form-field">
+                  <mat-label>Interests</mat-label>
+                  <input matInput 
+                         formControlName="interests"
+                         [readonly]="!isEditing"
+                         placeholder="What are your interests?">
+                </mat-form-field>
+              </div>
+            </div>
+          </div>
+
+          <mat-card-actions *ngIf="isEditing">
+            <button mat-raised-button 
+                    color="primary" 
+                    type="submit"
+                    [disabled]="!profileForm.valid">
+              Save Changes
+            </button>
+            <button mat-button 
+                    type="button"
+                    (click)="toggleEdit()">
+              Cancel
+            </button>
+          </mat-card-actions>
+        </form>
+      </mat-card-content>
+    </mat-card>
+  </main>
+</div>

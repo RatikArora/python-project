@@ -1,0 +1,102 @@
+<mat-card class="request-card">
+  <mat-card-header>
+    <div mat-card-avatar class="avatar-container">
+      <img [src]="getFullImageUrl(request.coachee.profile_image_url)" 
+           [alt]="request.coachee.first_name + ' ' + request.coachee.last_name"
+           class="avatar-image">
+    </div>
+    
+    <mat-card-title>
+      {{ request.coachee.first_name }} {{ request.coachee.last_name }}
+    </mat-card-title>
+    
+    <mat-card-subtitle>
+      Requested {{ formatDate(request.requested_at) }}
+    </mat-card-subtitle>
+    
+    <div class="request-status">
+      <mat-chip [style.background-color]="getStatusColor()" class="status-chip">
+        <mat-icon [style.color]="'white'">{{ getStatusIcon() }}</mat-icon>
+        {{ request.status | titlecase }}
+      </mat-chip>
+    </div>
+  </mat-card-header>
+
+  <mat-card-content>
+    <!-- Coachee Information -->
+    @if (request.coachee.bio || request.coachee.goals) {
+      <div class="coachee-info">
+        @if (request.coachee.bio) {
+          <div class="info-item">
+            <strong>About:</strong>
+            <p>{{ request.coachee.bio }}</p>
+          </div>
+        }
+        
+        @if (request.coachee.goals) {
+          <div class="info-item">
+            <strong>Goals:</strong>
+            <p>{{ request.coachee.goals }}</p>
+          </div>
+        }
+      </div>
+    }
+
+    <!-- Request Message -->
+    @if (request.message) {
+      <div class="request-message">
+        <strong>Message:</strong>
+        <p>{{ request.message }}</p>
+      </div>
+    }
+
+    <!-- Coach Response (if exists) -->
+    @if (request.coach_response && request.responded_at) {
+      <div class="coach-response">
+        <strong>Your Response:</strong>
+        <p>{{ request.coach_response }}</p>
+        <small class="response-date">Responded {{ formatDate(request.responded_at) }}</small>
+      </div>
+    }
+
+    <!-- Response Form (for pending requests) -->
+    @if (showResponseField && isPending()) {
+      <div class="response-form">
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Response Message (optional)</mat-label>
+          <textarea matInput 
+                    [formControl]="responseControl"
+                    placeholder="Add a message to your response"
+                    rows="3">
+          </textarea>
+        </mat-form-field>
+        
+        <div class="response-actions">
+          <button mat-button (click)="onCancelResponse()">
+            Cancel
+          </button>
+          <button mat-raised-button 
+                  [color]="pendingAction === 'approved' ? 'primary' : 'warn'"
+                  (click)="onConfirmResponse()">
+            <mat-icon>{{ pendingAction === 'approved' ? 'check' : 'close' }}</mat-icon>
+            {{ pendingAction === 'approved' ? 'Approve Request' : 'Reject Request' }}
+          </button>
+        </div>
+      </div>
+    }
+  </mat-card-content>
+
+  <!-- Action Buttons (for pending requests) -->
+  @if (isPending() && !showResponseField) {
+    <mat-card-actions>
+      <button mat-raised-button color="primary" (click)="onApprove()">
+        <mat-icon>check</mat-icon>
+        Approve
+      </button>
+      <button mat-raised-button color="warn" (click)="onReject()">
+        <mat-icon>close</mat-icon>
+        Reject
+      </button>
+    </mat-card-actions>
+  }
+</mat-card>

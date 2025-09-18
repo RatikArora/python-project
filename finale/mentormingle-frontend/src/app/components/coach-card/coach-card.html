@@ -1,0 +1,99 @@
+<mat-card class="coach-card">
+  <!-- Coach Image -->
+  <div class="coach-image-container">
+    <img 
+      [src]="getFullImageUrl(coach.profile_image_url)" 
+      [alt]="coach.first_name + ' ' + coach.last_name"
+      class="coach-image"
+    >
+    <div class="availability-badge" *ngIf="coach.is_active">
+      Available Today
+    </div>
+    <div class="verified-badge" *ngIf="coach.is_verified">
+      <mat-icon>verified</mat-icon>
+    </div>
+  </div>
+
+  <mat-card-content class="coach-content">
+    <!-- Coach Name & Title -->
+    <div class="coach-header">
+      <h3 class="coach-name">{{ coach.first_name }} {{ coach.last_name }}</h3>
+      <p class="coach-title" *ngIf="getExpertiseAreas().length > 0">
+        {{ getExpertiseAreas()[0] }} Coach
+      </p>
+    </div>
+
+    <!-- Rating -->
+    <div class="coach-rating">
+      <div class="stars">
+        <mat-icon *ngFor="let star of [1,2,3,4,5]; let i = index" 
+                  [class.filled]="i < getRating()"
+                  class="star">star</mat-icon>
+      </div>
+      <span class="rating-text">{{ getRating() }} ({{ getReviewCount() }} reviews)</span>
+    </div>
+
+    <!-- Location -->
+    <div class="coach-location" *ngIf="coach.location">
+      <mat-icon>location_on</mat-icon>
+      <span>{{ coach.location }}</span>
+    </div>
+
+    <!-- Expertise Areas -->
+    <div class="expertise-chips" *ngIf="getExpertiseAreas().length > 0">
+      <mat-chip-set>
+        <mat-chip *ngFor="let area of getExpertiseAreas().slice(0, 3)" 
+                  class="expertise-chip">
+          {{ area }}
+        </mat-chip>
+      </mat-chip-set>
+    </div>
+
+    <!-- Bio Preview -->
+    <p class="coach-bio" *ngIf="coach.bio">
+      {{ coach.bio.length > 100 ? (coach.bio | slice:0:100) + '...' : coach.bio }}
+    </p>
+
+    <!-- Session Info -->
+    <div class="session-info">
+      <div class="info-item">
+        <mat-icon>schedule</mat-icon>
+        <span>320 sessions</span>
+      </div>
+      <div class="info-item">
+        <mat-icon>group</mat-icon>
+        <span>95 clients</span>
+      </div>
+    </div>
+
+    <!-- Availability -->
+    <div class="availability-info">
+      <mat-icon>access_time</mat-icon>
+      <span>Within 4 hours</span>
+      <mat-icon>work</mat-icon>
+      <span>12+ years</span>
+    </div>
+
+    <!-- Price -->
+    <div class="price-info" *ngIf="coach.hourly_rate">
+      <span class="price">${{ coach.hourly_rate }}</span>
+      <span class="price-unit">/session</span>
+    </div>
+  </mat-card-content>
+
+  <!-- Actions -->
+  <mat-card-actions class="coach-actions" *ngIf="showActions">
+    <button mat-stroked-button 
+            color="primary" 
+            class="view-profile-btn"
+            (click)="onViewProfile()">
+      View Profile
+    </button>
+    <button mat-flat-button 
+            color="primary" 
+            class="book-session-btn"
+            (click)="onBookSession()">
+      Book Session
+    </button>
+  </mat-card-actions>
+</mat-card>

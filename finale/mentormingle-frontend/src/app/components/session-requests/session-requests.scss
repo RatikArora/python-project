@@ -1,0 +1,433 @@
+.session-requests-container {
+  display: flex;
+  min-height: 100vh;
+  background: #f8f9fa;
+
+  .requests-content {
+    flex: 1;
+    margin-left: 280px;
+    padding: 24px 32px;
+    background: #f8f9fa;
+
+    @media (max-width: 768px) {
+      margin-left: 0;
+      padding: 16px;
+    }
+  }
+
+  .requests-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 32px;
+    padding: 0;
+    background: transparent;
+
+    .welcome-content {
+      h1 {
+        font-size: 28px;
+        font-weight: 500;
+        color: #202124;
+        margin: 0 0 8px 0;
+        line-height: 1.2;
+      }
+
+      p {
+        font-size: 16px;
+        color: #5f6368;
+        margin: 0;
+      }
+    }
+  }
+
+  .loading-container {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 48px;
+    text-align: center;
+
+    p {
+      margin-top: 16px;
+      color: #5f6368;
+      font-size: 16px;
+    }
+  }
+
+  .requests-card {
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    border: none;
+
+    ::ng-deep .mat-mdc-tab-group {
+      .mat-mdc-tab-header {
+        border-bottom: 1px solid #e0e0e0;
+        padding: 0 24px;
+        
+        .mat-mdc-tab {
+          min-width: 120px;
+          
+          .mdc-tab__text-label {
+            font-weight: 500;
+            font-size: 14px;
+          }
+        }
+      }
+    }
+  }
+
+  .tab-content {
+    padding: 24px;
+    min-height: 400px;
+  }
+
+  .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 24px;
+    text-align: center;
+    color: #9aa0a6;
+
+    mat-icon {
+      font-size: 64px;
+      width: 64px;
+      height: 64px;
+      margin-bottom: 20px;
+      opacity: 0.6;
+      color: #dadce0;
+    }
+
+    h3 {
+      margin: 0 0 12px 0;
+      font-size: 24px;
+      font-weight: 500;
+      color: #202124;
+    }
+
+    p {
+      margin: 0;
+      font-size: 16px;
+      color: #5f6368;
+      line-height: 1.5;
+    }
+  }
+
+  .requests-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+    gap: 20px;
+
+    @media (max-width: 768px) {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+  }
+
+  .request-card {
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    border: none;
+    padding: 24px;
+    transition: all 0.2s ease;
+
+    &:hover {
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+      transform: translateY(-2px);
+    }
+
+    &.pending {
+      border-left: 4px solid #ff9800;
+    }
+
+    &.approved {
+      border-left: 4px solid #4caf50;
+    }
+
+    &.rejected {
+      border-left: 4px solid #f44336;
+    }
+
+    .request-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 20px;
+
+      .session-info {
+        flex: 1;
+
+        h3 {
+          margin: 0 0 8px 0;
+          font-size: 20px;
+          font-weight: 600;
+          color: #202124;
+          line-height: 1.3;
+        }
+
+        .session-details {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 16px;
+          font-size: 14px;
+          color: #5f6368;
+
+          span {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+
+            mat-icon {
+              font-size: 16px;
+              width: 16px;
+              height: 16px;
+              color: #9aa0a6;
+            }
+          }
+        }
+      }
+
+      .status-chip {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+
+        &.pending {
+          background-color: #fff3cd;
+          color: #856404;
+          border: 1px solid #ffeaa7;
+        }
+
+        &.approved {
+          background-color: #d4edda;
+          color: #155724;
+          border: 1px solid #c3e6cb;
+        }
+
+        &.rejected {
+          background-color: #f8d7da;
+          color: #721c24;
+          border: 1px solid #f5c6cb;
+        }
+
+        mat-icon {
+          font-size: 14px;
+          width: 14px;
+          height: 14px;
+        }
+      }
+    }
+
+    .coachee-info, .coach-info {
+      display: flex;
+      align-items: flex-start;
+      gap:16px;
+      margin-bottom: 20px;
+
+      .coachee-avatar, .coach-avatar {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid #e0e0e0;
+        flex-shrink: 0;
+      }
+
+      .coachee-details, .coach-details {
+        flex: 1;
+
+        h4 {
+          margin: 0 0 4px 0;
+          font-size: 16px;
+          font-weight: 500;
+          color: #202124;
+        }
+
+        .coachee-email, .coach-email {
+          margin: 0 0 8px 0;
+          font-size: 14px;
+          color: #5f6368;
+        }
+
+        .request-date, .response-date {
+          margin: 0;
+          font-size: 12px;
+          color: #9aa0a6;
+          display: flex;
+          align-items: center;
+          gap: 4px;
+
+          mat-icon {
+            font-size: 14px;
+            width: 14px;
+            height: 14px;
+          }
+        }
+      }
+    }
+
+    .message-section, .response-section {
+      background-color: #f8f9fa;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 20px;
+      border-left: 4px solid #4285f4;
+
+      h5 {
+        margin: 0 0 8px 0;
+        font-size: 12px;
+        font-weight: 600;
+        color: #5f6368;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      .message-text, .response-text {
+        margin: 0;
+        font-size: 14px;
+        color: #202124;
+        line-height: 1.5;
+      }
+    }
+
+    .response-field {
+      width: 100%;
+      margin-bottom: 20px;
+
+      ::ng-deep {
+        .mat-mdc-form-field {
+          .mat-mdc-form-field-subscript-wrapper {
+            display: none;
+          }
+          
+          .mat-mdc-text-field-wrapper {
+            border-radius: 8px;
+          }
+        }
+      }
+    }
+
+    .request-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      padding: 20px 0 0 0;
+      border-top: 1px solid #f0f0f0;
+      margin-top: 20px;
+
+      button {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 20px;
+        font-weight: 500;
+        border-radius: 8px;
+        font-size: 14px;
+        transition: all 0.2s ease;
+
+        mat-icon {
+          font-size: 18px;
+          width: 18px;
+          height: 18px;
+        }
+
+        &:hover {
+          transform: translateY(-1px);
+          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        }
+      }
+
+      @media (max-width: 480px) {
+        flex-direction: column;
+        
+        button {
+          width: 100%;
+          justify-content: center;
+        }
+      }
+    }
+  }
+}
+
+// Responsive Design
+@media (max-width: 1200px) {
+  .session-requests-container .requests-content {
+    .requests-grid {
+      grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .session-requests-container .requests-content {
+    margin-left: 0;
+    padding: 16px;
+
+    .requests-header {
+      margin-bottom: 24px;
+      
+      .welcome-content h1 {
+        font-size: 24px;
+      }
+      
+      .welcome-content p {
+        font-size: 14px;
+      }
+    }
+    
+    .requests-grid {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    
+    .request-card {
+      padding: 20px;
+      
+      .request-header {
+        margin-bottom: 16px;
+        
+        .session-info h3 {
+          font-size: 18px;
+        }
+      }
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .session-requests-container .requests-content {
+    padding: 12px;
+
+    .requests-header {
+      margin-bottom: 20px;
+      
+      .welcome-content h1 {
+        font-size: 20px;
+      }
+    }
+    
+    .request-card {
+      padding: 16px;
+    }
+    
+    .tab-content {
+      padding: 16px;
+    }
+    
+    .requests-card {
+      ::ng-deep .mat-mdc-tab-group .mat-mdc-tab-header {
+        padding: 0 16px;
+      }
+    }
+  }
+}

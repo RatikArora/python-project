@@ -1,0 +1,384 @@
+.sessions-container {
+  display: flex;
+  min-height: 100vh;
+  background: #f8f9fa;
+
+  .sessions-content {
+    flex: 1;
+    margin-left: 280px;
+    padding: 24px 32px;
+
+    .sessions-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 32px;
+
+      .header-content {
+        h1 {
+          font-size: 32px;
+          font-weight: 600;
+          color: #202124;
+          margin: 0 0 8px 0;
+        }
+
+        p {
+          font-size: 16px;
+          color: #5f6368;
+          margin: 0;
+        }
+      }
+
+      .header-actions {
+        button {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          font-weight: 500;
+
+          mat-icon {
+            font-size: 20px;
+            width: 20px;
+            height: 20px;
+          }
+        }
+      }
+    }
+
+    // Stats Section
+    .stats-section {
+      margin-bottom: 32px;
+
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 20px;
+
+        .stat-card {
+          background: white;
+          border-radius: 16px;
+          padding: 24px;
+          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+          display: flex;
+          align-items: center;
+          gap: 16px;
+          transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+          &:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+          }
+
+          .stat-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f3f4f6;
+
+            mat-icon {
+              font-size: 28px;
+              width: 28px;
+              height: 28px;
+              color: #6b7280;
+            }
+          }
+
+          .stat-content {
+            flex: 1;
+
+            .stat-number {
+              font-size: 28px;
+              font-weight: 700;
+              color: #1f2937;
+              line-height: 1;
+              margin-bottom: 4px;
+            }
+
+            .stat-label {
+              font-size: 14px;
+              color: #6b7280;
+              font-weight: 500;
+            }
+          }
+
+          &.upcoming {
+            .stat-icon {
+              background: #fef3c7;
+              mat-icon { color: #d97706; }
+            }
+            .stat-number { color: #d97706; }
+          }
+
+          &.completed {
+            .stat-icon {
+              background: #dcfce7;
+              mat-icon { color: #16a34a; }
+            }
+            .stat-number { color: #16a34a; }
+          }
+
+          &.coaches {
+            .stat-icon {
+              background: #e0e7ff;
+              mat-icon { color: #4f46e5; }
+            }
+            .stat-number { color: #4f46e5; }
+          }
+        }
+      }
+    }
+
+    // Sessions List Section
+    .sessions-list-section {
+      .sessions-card {
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        overflow: hidden;
+
+        ::ng-deep .mat-mdc-tab-group {
+          .mat-mdc-tab-header {
+            border-bottom: 1px solid #e5e7eb;
+          }
+
+          .mat-mdc-tab-body-wrapper {
+            .tab-content {
+              padding: 24px;
+            }
+          }
+        }
+      }
+    }
+
+    // Sessions Grid
+    .sessions-grid {
+      display: grid;
+      gap: 24px;
+
+      .session-card {
+        border-radius: 12px;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+        &:hover {
+          transform: translateY(-2px);
+          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+        }
+
+        .session-header {
+          display: flex;
+          justify-content: space-between;
+          align-items: flex-start;
+          width: 100%;
+
+          .session-title-area {
+            flex: 1;
+
+            h3 {
+              font-size: 20px;
+              font-weight: 600;
+              color: #1f2937;
+              margin: 0 0 8px 0;
+            }
+
+            mat-chip {
+              font-size: 12px;
+              font-weight: 600;
+              height: 24px;
+              border-radius: 12px;
+            }
+          }
+
+          .session-actions {
+            display: flex;
+            gap: 4px;
+          }
+        }
+
+        .session-details {
+          .session-description {
+            color: #6b7280;
+            font-size: 14px;
+            line-height: 1.5;
+            margin-bottom: 16px;
+          }
+
+          .session-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 16px;
+
+            .meta-item {
+              display: flex;
+              align-items: center;
+              gap: 6px;
+              font-size: 14px;
+              color: #6b7280;
+
+              mat-icon {
+                font-size: 16px;
+                width: 16px;
+                height: 16px;
+              }
+            }
+          }
+
+          .coach-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background: #f9fafb;
+            border-radius: 8px;
+            margin-bottom: 16px;
+
+            .coach-avatar {
+              width: 40px;
+              height: 40px;
+              border-radius: 50%;
+              overflow: hidden;
+
+              img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+              }
+            }
+
+            .coach-details {
+              flex: 1;
+
+              .coach-name {
+                font-weight: 600;
+                color: #1f2937;
+                font-size: 14px;
+              }
+
+              .coach-expertise {
+                font-size: 12px;
+                color: #6b7280;
+                margin-top: 2px;
+              }
+            }
+          }
+
+          .participants-info {
+            font-size: 12px;
+            color: #6b7280;
+            font-weight: 500;
+          }
+        }
+
+        mat-card-actions {
+          padding: 16px 24px;
+          display: flex;
+          gap: 8px;
+        }
+      }
+    }
+
+    // Loading State
+    .loading {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 20px;
+      color: #9aa0a6;
+
+      mat-icon {
+        font-size: 48px;
+        width: 48px;
+        height: 48px;
+        margin-bottom: 16px;
+        animation: spin 2s linear infinite;
+      }
+
+      p {
+        font-size: 16px;
+        margin: 0;
+      }
+    }
+
+    // Empty State
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 20px;
+      text-align: center;
+
+      mat-icon {
+        font-size: 64px;
+        width: 64px;
+        height: 64px;
+        color: #d1d5db;
+        margin-bottom: 16px;
+      }
+
+      h3 {
+        font-size: 20px;
+        font-weight: 600;
+        color: #374151;
+        margin: 0 0 8px 0;
+      }
+
+      p {
+        font-size: 16px;
+        color: #6b7280;
+        margin: 0 0 24px 0;
+      }
+
+      button {
+        min-width: 200px;
+      }
+    }
+  }
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+// Responsive Design
+@media (max-width: 768px) {
+  .sessions-container .sessions-content {
+    margin-left: 0;
+    padding: 16px;
+
+    .sessions-header {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 20px;
+
+      h1 {
+        font-size: 24px;
+      }
+    }
+
+    .stats-section .stats-grid {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .sessions-grid .session-card {
+      .session-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+      }
+
+      .session-meta {
+        flex-direction: column;
+        gap: 8px;
+      }
+    }
+  }
+}

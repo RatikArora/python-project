@@ -1,0 +1,114 @@
+.admin-dashboard {
+  padding: 24px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.dashboard-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 32px;
+}
+
+.dashboard-header h1 {
+  margin: 0;
+  color: #1f2937;
+  font-size: 28px;
+  font-weight: 500;
+}
+
+.loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 64px 20px;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 24px;
+  margin-bottom: 32px;
+}
+
+.stat-card {
+  text-align: center;
+  padding: 24px;
+}
+
+.stat-icon {
+  font-size: 36px;
+  color: #4285f4;
+  margin-bottom: 16px;
+}
+
+.stat-card h3 {
+  font-size: 32px;
+  font-weight: 600;
+  margin: 0 0 8px 0;
+  color: #1f2937;
+}
+
+.stat-card p {
+  margin: 0 0 4px 0;
+  color: #6b7280;
+  font-weight: 500;
+}
+
+.stat-card small {
+  color: #9ca3af;
+  font-size: 12px;
+}
+
+.management-card {
+  margin-top: 24px;
+  
+  .tab-content {
+    padding: 24px 0;
+  }
+  
+  .management-table {
+    width: 100%;
+  }
+  
+  .status-select {
+    width: 120px;
+    
+    .mat-mdc-form-field-wrapper {
+      padding-bottom: 0;
+    }
+  }
+  
+  .mat-mdc-cell, .mat-mdc-header-cell {
+    padding: 12px 8px;
+  }
+}
+
+.error-card {
+  text-align: center;
+  padding: 32px;
+  color: #dc2626;
+  
+  mat-icon {
+    font-size: 48px;
+    margin-bottom: 16px;
+  }
+}
+
+@media (max-width: 768px) {
+  .admin-dashboard {
+    padding: 16px;
+  }
+  
+  .dashboard-header {
+    flex-direction: column;
+    gap: 16px;
+    align-items: flex-start;
+  }
+  
+  .stats-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}

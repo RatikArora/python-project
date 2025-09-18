@@ -1,0 +1,84 @@
+.stat-card {
+  text-align: center;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  cursor: pointer;
+  border-radius: 12px !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08) !important;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12) !important;
+  }
+
+  mat-card-content {
+    padding: 24px !important;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .stat-icon {
+    mat-icon {
+      font-size: 48px;
+      width: 48px;
+      height: 48px;
+      margin-bottom: 8px;
+    }
+  }
+
+  .stat-content {
+    text-align: center;
+    width: 100%;
+  }
+
+  .stat-value {
+    font-size: 32px;
+    font-weight: 500;
+    color: #202124;
+    margin: 0 0 8px 0;
+    line-height: 1.2;
+  }
+
+  .stat-title {
+    font-size: 14px;
+    font-weight: 500;
+    color: #5f6368;
+    margin: 0;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .stat-subtitle {
+    font-size: 12px;
+    color: #9aa0a6;
+    margin: 4px 0 0 0;
+  }
+}
+
+// Color variants
+.stat-card {
+  &.primary {
+    .stat-icon {
+      color: #4285f4;
+    }
+  }
+
+  &.success {
+    .stat-icon {
+      color: #34a853;
+    }
+  }
+
+  &.warning {
+    .stat-icon {
+      color: #fbbc04;
+    }
+  }
+
+  &.info {
+    .stat-icon {
+      color: #ea4335;
+    }
+  }
+}

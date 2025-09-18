@@ -1,0 +1,175 @@
+<div class="dashboard-container">
+  <!-- Sidebar Navigation -->
+  <app-navbar [currentUser]="currentUser"></app-navbar>
+
+  <!-- Main Content -->
+  <main class="dashboard-content">
+    <!-- Header Section -->
+    <section class="dashboard-header">
+      <div class="welcome-content">
+        <h1>Welcome back, {{ currentUser?.first_name }}!</h1>
+        <p>Ready to continue your learning journey?</p>
+      </div>
+      <div class="header-badge" *ngIf="currentUser">
+        <span class="verified-badge" *ngIf="canBeVerified()">VERIFIED</span>
+        <span class="unverified-badge" *ngIf="isCoach() && !canBeVerified()">COMPLETE PROFILE</span>
+      </div>
+    </section>
+
+    <!-- Stats Grid for Coaches -->
+    <section class="stats-section" *ngIf="isCoach()">
+      <div class="stats-grid" *ngIf="dashboardStats">
+        <app-stat-card 
+          icon="calendar_today"
+          title="My Sessions"
+          [value]="dashboardStats.total_sessions"
+          color="#4285f4">
+        </app-stat-card>
+        
+        <app-stat-card 
+          icon="schedule"
+          title="Upcoming Sessions"
+          [value]="dashboardStats.upcoming_sessions"
+          color="#ff9800">
+        </app-stat-card>
+        
+        <app-stat-card 
+          icon="check_circle"
+          title="Completed Sessions"
+          [value]="dashboardStats.completed_sessions"
+          color="#4caf50">
+        </app-stat-card>
+        
+        <app-stat-card 
+          icon="monetization_on"
+          title="Total Earnings"
+          [value]="'$' + calculateEarnings()"
+          color="#9c27b0">
+        </app-stat-card>
+      </div>
+    </section>
+
+    <!-- Stats Grid for Coachees -->
+    <section class="stats-section" *ngIf="isCoachee()">
+      <div class="stats-grid" *ngIf="dashboardStats">
+        <app-stat-card 
+          icon="calendar_today"
+          title="Sessions Attended"
+          [value]="dashboardStats.completed_sessions"
+          color="#4285f4">
+        </app-stat-card>
+        
+        <app-stat-card 
+          icon="schedule"
+          title="Upcoming Sessions"
+          [value]="dashboardStats.upcoming_sessions"
+          color="#ff9800">
+        </app-stat-card>
+        
+        <app-stat-card 
+          icon="group"
+          title="Available Coaches"
+          [value]="dashboardStats.active_coaches"
+          color="#34a853">
+        </app-stat-card>
+        
+        <app-stat-card 
+          icon="trending_up"
+          title="Learning Progress"
+          [value]="calculateProgress() + '%'"
+          color="#9c27b0">
+        </app-stat-card>
+      </div>
+    </section>
+
+    <!-- Main Content Grid -->
+    <section class="content-grid">
+      <!-- Quick Actions for Coaches -->
+      <mat-card class="actions-card" *ngIf="isCoach()">
+        <mat-card-header>
+          <mat-card-title>Quick Actions</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <button mat-raised-button color="primary" class="action-btn" (click)="onCreateSession()">
+            <mat-icon>add</mat-icon>
+            <div class="action-text">
+              <span class="action-title">Create Session</span>
+            </div>
+          </button>
+          
+          <button mat-button class="action-btn" (click)="onViewSessions()">
+            <mat-icon>event</mat-icon>
+            <div class="action-text">
+              <span class="action-title">Manage Sessions</span>
+            </div>
+          </button>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Quick Actions for Coachees -->
+      <mat-card class="actions-card" *ngIf="isCoachee()">
+        <mat-card-header>
+          <mat-card-title>Quick Actions</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <button mat-raised-button color="primary" class="action-btn" (click)="onFindCoaches()">
+            <mat-icon>search</mat-icon>
+            <div class="action-text">
+              <span class="action-title">Find Coaches</span>
+            </div>
+          </button>
+          
+          <button mat-button class="action-btn" (click)="onViewSessions()">
+            <mat-icon>event</mat-icon>
+            <div class="action-text">
+              <span class="action-title">My Sessions</span>
+            </div>
+          </button>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Notifications -->
+      <mat-card class="activity-card">
+        <mat-card-header>
+          <mat-card-title>
+            Notifications ({{ notificationCount }})
+          </mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="activity-list" *ngIf="recentNotifications.length > 0; else noNotifications">
+            <div 
+              class="activity-item notification-item" 
+              *ngFor="let notification of recentNotifications">
+              <div class="activity-icon">
+                <mat-icon>{{ getNotificationIcon(notification.type) }}</mat-icon>
+              </div>
+              <div class="activity-content">
+                <span class="activity-text notification-title">{{ notification.title }}</span>
+                <span class="notification-message">{{ notification.message }}</span>
+                <div class="notification-meta">
+                  <span class="activity-time">{{ formatNotificationTime(notification.created_at) }}</span>
+                  <a 
+                    *ngIf="notification.session_link" 
+                    [href]="notification.session_link" 
+                    target="_blank" 
+                    class="session-link">
+                    <mat-icon>link</mat-icon>
+                    Join Session
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <ng-template #noNotifications>
+            <div class="no-notifications">
+              <mat-icon class="no-notifications-icon">notifications_none</mat-icon>
+              <p>No notifications yet</p>
+              <p class="no-notifications-subtitle">When you have activity, you'll see it here</p>
+            </div>
+          </ng-template>
+        </mat-card-content>
+      </mat-card>
+    </section>
+  </main>
+</div>

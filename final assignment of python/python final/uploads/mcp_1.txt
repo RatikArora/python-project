@@ -1,0 +1,380 @@
+Skip to content
+geeksforgeeks
+Search...
+CoursesTutorialsPracticeJobs
+
+Sign In
+
+Data Science IBM Certification
+Data Science
+Data Science Projects
+Data Analysis
+Data Visualization
+Machine Learning
+ML Projects
+Deep Learning
+NLP
+Computer Vision
+Artificial Intelligence
+
+
+Sign In
+▲
+Share Your Experiences
+Introduction to AI
+AI Concepts
+Machine Learning in AI
+Robotics and AI
+Generative AI
+AI Practice
+DSA to DevelopmentCourse
+Model Context Protocol (MCP)
+Last Updated : 26 Aug, 2025
+Model Context Protocol (MCP) is a standardized framework developed by Anthropic and was introduced in November 2024. It enables AI models to seamlessly connect with external tools and data sources without requiring custom integrations for each platform. By serving as a universal protocol, MCP ensures that AI applications can access real-time, contextually relevant data in a secure, scalable and efficient way.
+
+Unified Connectivity: MCP standardizes the communication layer between AI systems and data sources, removing the need for repetitive, service-specific integrations.
+Real-Time Access: It enables AI models to utilize the most up-to-date information, enhancing accuracy and decision-making.
+Simplified Integration: Developers can integrate MCP with minimal setup, improving scalability and reducing time-to-deploy.
+Cross-Industry Impact: From enterprise workflows to healthcare and customer support, MCP supports a wide range of AI-powered use cases.
+MCP Architecture
+model_context_protocol_architecture
+MCP Architecture
+MCP's architecture is designed to be both simple and flexible which helps in enabling good interaction between AI models and various data sources. It works by connecting three key components: MCP Servers, MCP Clients and MCP Hosts.
+
+1. MCP Servers
+External service that executes actions or provides data based on client requests.
+Transforms structured user queries into server-side operations, enabling LLMs to access data and tools.
+MCP servers are commonly available as GitHub repositories (C#, Java, TypeScript, Python, etc.), often with tutorials to aid developers.
+Servers can also connect to LLM inference platforms (e.g., IBM, OpenAI) through the MCP SDK, exposing them as standardized, reusable chat services.
+Integration examples: Slack, GitHub, Git, Docker, web search engines.
+Versatility: MCP servers support both internal resources (databases, files) and external services (APIs, cloud tools).
+MCP servers expose data through:
+
+Resources: Fetch information from internal or external databases (returns data only, no computation).
+Tools: Connect with APIs or systems that can perform side effects such as calculations, queries or data actions.
+Prompts: Provide reusable workflows and structured templates that standardize LLM-to-server communication.
+2. MCP Clients
+Acts as the communication bridge between the host and server.
+Converts user requests into structured MCP protocol messages that servers can process.
+A host can contain multiple clients, but each client has a dedicated 1:1 connection to one server.
+MCP clients also manage sessions, including handling interruptions, timeouts, reconnections and closures.
+Clients parse responses, perform error handling and verify that outputs remain relevant to the given context.
+Examples: IBM® BeeAI, Microsoft Copilot Studio, Claude.ai, Windsurf Editor and Postman.
+3. MCP Hosts
+The integration layer where the user interacts with the AI application.
+Examples include Claude Desktop, Cursor IDE and other AI-enabled interfaces.
+Hosts contain the orchestration logic needed to connect multiple clients with multiple servers.
+They handle coordination, manage workflows and ensure that requests flow correctly between clients and servers.
+Use of MCP in Agent Workflow
+When building AI agents, there are usually three types of context they need to handle:
+
+Ephemeral turn context: This is the current prompt and any notes retrieved during that interaction. It is temporary and discarded after the task is done.
+Session or task context: This is information that lasts throughout a multi-step process, like to-do lists or temporary files used during a job.
+Long-term memory: These are permanent facts and data related to a user or workspace that the agent can remember and use over time.
+MCP helps manage all these different types of context clearly and efficiently by:
+
+Exposing memory through MCP tools or resources, such as search and update functions (memory.search, memory.upsert) or URLs like resource:/memory/<userId>.
+Allowing multiple agents or applications to connect to the same memory server, so they can share and reuse context easily.
+Providing centralized control through authentication, access permissions and auditing to keep shared context secure and well-managed.
+Step-by-Step Implementation
+As we saw earlier the uses of MCP in agent workflow, lets see a detailed working of to understand better. In the below give workflow we can see,
+
+User sends input: The user submits a query or command to the system.
+Client forwards input: The client application passes this input to the server.
+Server requests agent response: The server calls MCP to process the request using MCP.bot.ask().
+MCP manages context: MCP plays a crucial role by adding the user input to its context memory. This step ensures that both the current prompt and relevant historical or session data are available for accurate processing.
+MCP requests AI response: MCP sends the contextualized prompt to the external AI service (OpenAI) for generating a response.
+AI response returned: OpenAI returns the generated answer to MCP.
+MCP updates context: MCP logs the AI’s response in its context memory so that ongoing or future interactions can benefit from this knowledge, supporting both session continuity and long-term memory.
+Server delivers response: The completed response is relayed back through the server and client to the user for display.
+Screenshot-2025-08-25-161654
+Flow of Project
+How MCP helped here:
+MCP ensures that all interactions both questions and answers are properly logged and contextualized, enabling agents to use short-term, session-based and long-term memory for improved accuracy and continuity.
+Centralized context handling by MCP allows for easier sharing and reuse of knowledge across multiple agents or applications and provides secure, auditable memory management throughout the process.
+Step 1: Create Project Folder and Install Dependencies
+We will create a folder in which our project will work.
+
+After creation of folder, open any IDE, here we used VS Code.
+We will install the dependencies for the project.
+fastapi: Web framework for creating the API server.
+uvicorn: ASGI server to run FastAPI.
+openai: To interact with OpenAI’s API (GPT-4).
+python-dotenv: Load API keys from .env file.
+requests: Send HTTP requests from client to server.
+
+pip install fastapi uvicorn openai python-dotenv requests
+Step 2: Create .env File
+Inside the project directory, we create a .env file which will hold our OpenAI API key,
+
+python-dotenv: loads API key into Python without hardcoding keys.
+
+OPENAI_API_KEY = your_openai_api_key_here
+Step 3: Create the QA Bot which uses MCP
+In this:
+
+1. __init__:
+
+Initializes the bot with the OpenAI model (gpt-4 by default).
+max_history limits the number of past messages kept in memory.
+self.history is a Python list that stores conversation messages as dictionaries.
+2. add_to_context(role, content):
+
+Adds a message to self.history with a role (user or assistant).
+Trims the conversation to the last max_history messages to avoid sending too much data to OpenAI.
+3. ask(question):
+
+Adds the user’s question to context.
+Sends the entire conversation history to OpenAI API.
+Receives the assistant’s response.
+Adds the assistant’s response back to context.
+Returns the answer as a string.
+
+import openai
+
+
+class QABotMCP:
+    """MCP-based Q&A bot with memory of past conversation."""
+
+    def __init__(self, model="gpt-4", max_history=10):
+        self.model = model
+        self.max_history = max_history
+        self.history = []  # Stores the conversation
+
+    def add_to_context(self, role, content):
+        """Adds a message to conversation history."""
+        self.history.append({"role": role, "content": content})
+        if len(self.history) > self.max_history:
+            self.history = self.history[-self.max_history:]
+
+    def ask(self, question):
+        """Sends a question to OpenAI API with context and returns answer."""
+        self.add_to_context("user", question)
+        response = openai.chat.completions.create(
+            model=self.model,
+            messages=self.history,
+            temperature=0.7
+        )
+        answer = response.choices[0].message.content
+        self.add_to_context("assistant", answer)
+        return answer
+Step 4: Create the Server File
+We create the server file which has FastAPI backend. In this step we do:
+
+1. Load environment & API key
+
+.env file stores OPENAI_API_KEY.
+load_dotenv() loads it into Python.
+openai.api_key sets it for OpenAI calls.
+2. Initialize bot: Here bot = QABotMCP() creates a bot instance with memory.
+
+3. Create conversation file: conversation.json ensures an empty file exists for storing conversation.
+
+4. save_context()
+
+Writes bot.history to JSON silently.
+Keeps a persistent record of conversation across requests.
+5. FastAPI app & endpoints
+
+app = FastAPI() initializes the server.
+class Question(BaseModel) defines expected JSON schema ({"question": "text"}).
+GET /: test endpoint for server availability.
+
+import os
+import json
+from dotenv import load_dotenv
+import openai
+from fastapi import FastAPI
+from pydantic import BaseModel
+from bot import QABotMCP
+
+load_dotenv()
+openai.api_key = os.getenv("OPENAI_API_KEY")
+
+bot = QABotMCP(model="gpt-4")
+CONTEXT_FILE = "conversation.json"
+
+if not os.path.exists(CONTEXT_FILE):
+    with open(CONTEXT_FILE, "w") as f:
+        json.dump([], f, indent=2)
+
+
+def save_context(filename=CONTEXT_FILE):
+    with open(filename, "w") as f:
+        json.dump(bot.history, f, indent=2)
+
+
+app = FastAPI()
+
+
+class Question(BaseModel):
+    question: str
+
+
+@app.post("/ask")
+async def ask_question(q: Question):
+    answer = bot.ask(q.question)
+    save_context()
+    return {"answer": answer}
+
+
+@app.get("/")
+async def root():
+    return {"message": "MCP Q&A Bot Server is running!"}
+Step 5: We Create a Client Side File
+We create the client_interactive file which is the file to which the client or user interacts, in the code:
+
+1. URL of the server: http://127.0.0.1:8000/ask is the local API endpoint.
+
+2. Infinite loop for interaction: Continuously asks for user input until exit is typed.
+
+3. Send POST request
+
+Sends JSON payload {"question": "<user input>"} to server.
+Server responds with {"answer": "..."}.
+4. Print only latest answer
+
+Keeps terminal clean.
+Full conversation is saved in conversation.json silently by the server.
+
+import requests
+
+URL = "http://127.0.0.1:8000/ask"
+
+print("Welcome to MCP Bot! Type 'exit' to quit.")
+
+while True:
+    question = input("You: ")
+    if question.lower() in ["exit", "quit"]:
+        break
+    try:
+        response = requests.post(URL, json={"question": question})
+        response.raise_for_status()
+        print("Bot:", response.json()["answer"])
+    except Exception as e:
+        print("Error:", e)
+Step 6: Run the Server
+Open the terminal in the project folder and run:
+
+Server listens on all network interfaces.
+Root endpoint available at http://127.0.0.1:8000/.
+
+python -m uvicorn server:app --host 0.0.0.0 --port 8000
+Output:
+
+response
+Server Response
+Step 7: Run the Client
+Open a new Terminal in same Folder and run:
+
+
+python client_interactive.py
+Output:
+
+output
+Output
+Step 8: Inspect History
+We can get the full context from the conversation.json file that will be created by the bot.
+
+Output:
+
+output
+JSON data.
+The source code can be downloaded from here.
+
+Real-World Applications
+MCP helps in enhancing AI systems across industries by simplifying data access and improving connectivity. Here’s how MCP is applied in various sectors:
+
+Enterprise System Integration: Connect AI models with platforms like Google Drive, Slack and GitHub to automate document retrieval, code review and workflow management.
+Developer Tools Enhancement: Automate tasks such as code fixes, documentation generation and pull request reviews by integrating AI with developer tools via MCP.
+Customer Support Automation: Link AI models with CRM systems to provide personalized, real-time responses and reduce wait times in customer service.
+Healthcare Assistance: Enable AI to access electronic health records dynamically, assisting clinicians with diagnoses, treatment recommendations and risk detection.
+Research and Knowledge Discovery: Aggregate and search data from multiple sources instantly to support AI-powered deep research applications.
+Benefits of using MCP
+Let's see the benefits of using MCP,
+
+Unified Standard for Connectivity: Removes the complexity of building separate custom connectors for each new data source by providing a consistent integration framework.
+Seamless Execution of Complex AI Tasks: Allows AI to smoothly interact with diverse APIs and external tools, expanding its functionality across various platforms and workflows.
+Robust Scalability and Flexibility: Facilitates effortless addition of new data sources and external services without extensive redevelopment, supporting evolving AI ecosystems.
+Enhanced Contextual Understanding and Precision: Provides AI with relevant, timely contextual information that improves the quality, relevance and reliability of generated outputs.
+MCP helps developers by enabling good connections between AI models and different data sources. By simplifying integrations it helps AI systems to become more intelligent, context-aware and scalable.
+
+
+
+Comment
+
+More info
+
+Advertise with us
+course-img
+1k+ interested Geeks
+GATE DA 2027 Online Course [Live Classes]
+Explore
+course-img
+1462k+ interested Geeks
+Data Structures and Algorithms - Self Paced [Online Course]
+Explore
+course-img
+3k+ interested Geeks
+GATE CSE 2028 Online Course [Live Classes]
+Explore
+geeksforgeeks-footer-logo
+Corporate & Communications Address:
+A-143, 7th Floor, Sovereign Corporate Tower, Sector- 136, Noida, Uttar Pradesh (201305)
+Registered Address:
+K 061, Tower K, Gulshan Vivante Apartment, Sector 137, Noida, Gautam Buddh Nagar, Uttar Pradesh, 201305
+GFG App on Play Store
+GFG App on App Store
+Advertise with us
+Company
+About Us
+Legal
+Privacy Policy
+Careers
+Contact Us
+Corporate Solution
+Campus Training Program
+Explore
+POTD
+Job-A-Thon
+Connect
+Community
+Videos
+Blogs
+Nation Skill Up
+Tutorials
+Programming Languages
+DSA
+Web Technology
+AI, ML & Data Science
+DevOps
+CS Core Subjects
+Interview Preparation
+GATE
+School Subjects
+Software and Tools
+Courses
+IBM Certification
+DSA and Placements
+Web Development
+Data Science
+Programming Languages
+DevOps & Cloud
+GATE
+Trending Technologies
+Offline Centers
+Noida
+Bengaluru
+Pune
+Hyderabad
+Patna
+Preparation Corner
+Aptitude
+Puzzles
+GfG 160
+DSA 360
+System Design
+@GeeksforGeeks, Sanchhaya Education Private Limited, All rights reserved
+We use cookies to ensure you have the best browsing experience on our website. By using our site, you acknowledge that you have read and understood our Cookie Policy & Privacy Policy
+Got It !
+Lightbox
